@@ -1319,6 +1319,17 @@
     .bottom-nav .nav-btn { padding: 8px 2px; }
     .bottom-nav .nav-btn > .sil { width: 24px; height: 24px; }
     #dayCounter .cal-page, #btnMode .cal-page { padding: 0; }
+    /* Proportions: the cafe is the game, so it takes most of the height; the street is a strip */
+    .cafe-stage { flex: 1 1 auto; min-height: 0; }
+    .sky-t { display: none; }
+    .film-bar.top { flex: none; padding-top: 20px; }
+    .film-bar.top::before { height: 20px; background-size: 44px 20px; }
+    .sky { height: 22px; margin: 0 10px 2px; }
+    .film-bar.top .day-panel { margin-bottom: 6px; }
+    .film { flex: 1 1 243px; aspect-ratio: auto; min-height: 0; }
+    .out-view { flex: 1 1 72px; min-height: 0; }
+    .bottom-nav { flex: none; min-height: 0; height: 50px; padding: 6px 8px; }
+    .bottom-nav .nav-btn { padding: 4px 2px; }
     .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
   </style>
 </head>
@@ -1461,8 +1472,12 @@
 
       // Same look on every screen: scale the fixed 270×480 frame uniformly (leave a margin only on wide screens)
       function fitFrame() {
+        const f = document.getElementById('phoneFrame');
         const full = innerWidth <= 500 || document.body.classList.contains('desk');
-        document.getElementById('phoneFrame').style.zoom = Math.min(innerWidth / 270, innerHeight * (full ? 1 : 0.96) / 480);
+        // Phones taller than 9:16 get a taller frame (café and street strip share it) instead of empty bars
+        const h = full ? Math.max(480, Math.round(270 * innerHeight / innerWidth)) : 480;
+        f.style.height = h + 'px';
+        f.style.zoom = Math.min(innerWidth / 270, innerHeight * (full ? 1 : 0.96) / h);
       }
       fitFrame();
       window.addEventListener('resize', fitFrame);
