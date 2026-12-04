@@ -1182,6 +1182,8 @@
     .g-plate { height: 14px; background: #463326; border-radius: 4px; box-shadow: 0 6px 0 #8C5A3C; }
     .g-pile { width: 70px; height: 0; margin: 0 auto; background: #5A3A22; border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px; }
     .g-hold.busy .g-pile { animation: gshake 0.12s infinite alternate; }
+    .g-flame { width: 56px; background: linear-gradient(#F2C14E, #E07A3F 60%, #5E748B); border-radius: 50% 50% 40% 40% / 80% 80% 20% 20%; opacity: 0.9; }
+    .g-burner { background: #3E2516; box-shadow: 0 6px 0 #6B6B6B; }
     @keyframes gshake { to { transform: translateX(1px); } }
     .g-basket { position: absolute; left: 50%; top: 10px; width: 110px; height: 110px; transform: translateX(-50%); }
     .g-tamper { position: absolute; left: 25px; top: 0; width: 60px; height: 70px; background: linear-gradient(#8C5A3C 0 55%, #B7BEC0 55%); border-radius: 30px 30px 6px 6px; border: 2px solid #3E2516; transition: transform 0.05s; }
@@ -1289,6 +1291,9 @@
       .bottom-nav .nav-btn .nav-status { display: none; }
       .bottom-nav .nav-btn .nav-label { font-size: 11px; }
     }
+    /* One fixed 270×480 design on every screen; JS scales it to fit with zoom */
+    .phone-frame, body.desk .phone-frame { width: 270px; height: 480px; max-height: none; flex: none; }
+    @media (max-width: 500px) { .phone-frame { border-radius: 0; border-width: 0; } }
   </style>
 </head>
 <body>
@@ -1427,6 +1432,14 @@
   <script>
     (function () {
       'use strict';
+
+      // Same look on every screen: scale the fixed 270×480 frame uniformly (leave a margin only on wide screens)
+      function fitFrame() {
+        const full = innerWidth <= 500 || document.body.classList.contains('desk');
+        document.getElementById('phoneFrame').style.zoom = Math.min(innerWidth / 270, innerHeight * (full ? 1 : 0.96) / 480);
+      }
+      fitFrame();
+      window.addEventListener('resize', fitFrame);
 
       // =========================================================
       // 1. Audio Synthesizer (Web Audio API, starts on user gesture)
@@ -3778,6 +3791,7 @@
         }
 
         document.body.classList.add('desk');
+        fitFrame();
         const icon = drawAppIcon();
         desktop.app.dock.setIcon(icon).catch(() => {});
         const perms = await desktop.permissions.state().catch(() => ({}));
@@ -4302,10 +4316,16 @@
 
           const g = GESTURE[steps[idx]];
           const scenes = {
-            hold: `<div class="g-scale"><div class="g-pile" id="gPile"></div><div class="g-plate"></div></div>`,
+            hold: steps[idx] === 'moka_heat'
+              ? `<div class="g-scale"><div class="g-pile g-flame" id="gPile"></div><div class="g-plate g-burner"></div></div>`
+              : `<div class="g-scale"><div class="g-pile" id="gPile"></div><div class="g-plate"></div></div>`,
             tamp: `<div class="g-basket"><div class="g-tamper" id="gTamper"></div><div class="g-puck"></div></div>`,
             watch: steps[idx] === 'extract'
               ? `<div class="g-group"></div><div class="g-stream" id="gStream"></div><div class="g-cup"><div class="g-shot" id="gShot"></div></div>`
+              : steps[idx] === 'bloom'
+              ? `<div class="g-dripper"><div class="g-bed" id="gBed"></div></div>`
+              : steps[idx] === 'steep'
+              ? `<div class="g-press"><div class="g-plunger"></div><div class="g-brew" id="gBrew"></div></div>`
               : `<div class="g-thermo"><div class="g-merc" id="gMerc"></div></div><div class="g-bubbles ${steps[idx]}" id="gBub"></div>`,
             circle: `<div class="g-dripper" id="gDrip"><div class="g-bed" id="gBed"></div><div class="g-spout" id="gSpout"></div></div>`,
             plunge: `<div class="g-press" id="gPress"><div class="g-plunger" id="gPlunger"></div><div class="g-brew"></div></div>`,
@@ -4371,6 +4391,12 @@
                 $('gShot').style.height = Math.min(100, t * 130) + '%';
                 // dark at first, golden in the window, pale once it over-extracts
                 $('gShot').style.background = value < st.lo - 4 ? '#3B2314' : value <= st.hi + 2 ? '#B5752F' : '#E2C48A';
+              } else if ($('gBed')) {
+                // the wet bed swells and darkens as it degasses
+                $('gBed').style.opacity = 0.5 + 0.5 * pct(value) / 100;
+                $('gBed').style.transform = `scale(${0.85 + 0.2 * Math.min(1, value / st.lo)})`;
+              } else if ($('gBrew')) {
+                $('gBrew').style.opacity = 0.35 + 0.65 * pct(value) / 100;
               } else {
                 $('gMerc').style.height = pct(value) + '%';
               }
