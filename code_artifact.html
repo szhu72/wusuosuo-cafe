@@ -1299,6 +1299,10 @@
     .film-bar.top .day-panel { flex-wrap: nowrap; gap: 4px; padding: 4px; margin: 0 2px 6px; }
     .day-panel > #calCard { flex: 3.6 1 0; }
     .day-panel > #dayCounter { flex: 1.5 1 0; }
+    /* Clock card removed; the business day is a plain text label (no weather, no flip digits) */
+    .day-panel > #calCard, #dayCounter .dc-wx { display: none !important; }
+    .day-panel > #dayCounter { flex: 3 1 0; }
+    #hudDayFlaps { display: block; font-size: 17px; font-weight: 900; letter-spacing: 1px; color: #3E2516; background: none; box-shadow: none; white-space: nowrap; }
     .day-panel > #btnMode { flex: 1 1 0; }
     .cal-body.dt { gap: 4px; }
     .dt-clock { padding-left: 4px; gap: 1px; }
@@ -2115,7 +2119,7 @@
         updateSky();
         document.getElementById('hudHearts').textContent = state.hearts;
         document.getElementById('hudCoins').textContent = state.coins;
-        setFlaps(document.getElementById('hudDayFlaps'), String(state.day).padStart(3, '0'));
+        document.getElementById('hudDayFlaps').textContent = `第 ${state.day} 天`;
         document.getElementById('hudStreak').textContent = state.streak;
         document.getElementById('hudWeather').innerHTML = ico(WX_ICO[getWeather().id] || 'sun');
         document.getElementById('hudWeatherName').textContent = getWeather().name;
