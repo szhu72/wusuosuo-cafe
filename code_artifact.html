@@ -1164,7 +1164,7 @@
     .dt-clock .flap, .dt-clock .flaps.sec .flap { width: 17px; height: 32px; font-size: 21px; line-height: 32px; border-radius: 4px; }
     .dt-clock .flaps.sec { margin-left: 0; align-self: center; }
     .dt-clock i { font-size: 18px; }
-    @media (max-width: 420px) {
+    @container frame (max-width: 420px) {
       #calD { font-size: 28px; }
       .cal-body.dt { gap: 5px; }
       .dt-clock { padding-left: 5px; }
@@ -1250,6 +1250,45 @@
     .btn-pixel.dark { background: #463326; color: #FFFBF2; }
     .swatch-btn.active, .shop-tab.on, .shop-tile.on .tile-main, .zone-pill.active { background: #F6DDA6; color: #3E2516; }
     .btn-pixel:disabled, .btn-pixel:disabled:hover { background: #EDE5D6; color: var(--mute); box-shadow: none; cursor: not-allowed; }
+
+    /* The game column follows the screen (or, on a short desktop window, the window height),
+       so narrow layouts key off the game's own size rather than the viewport */
+    .phone-frame { container: frame / size; }
+    @container frame (max-width: 370px) {
+      .film-bar.top .day-panel { flex-wrap: wrap; gap: 6px; padding: 6px; margin: 0 2px 8px; }
+      .day-panel > #calCard { flex: 1 1 100%; }
+      .day-panel > .cal .cal-page { height: 76px; }
+      .day-panel > .cal .cal-head { padding-top: 5px; }
+      .day-panel > .cal .cal-foot { padding-bottom: 5px; }
+      #calCard .cal-page { height: 60px; }
+      .mode-switch { width: 50px; height: 26px; }
+      .ms-knob { width: 20px; height: 20px; }
+      body.ff-on #btnMode .ms-knob { left: 27px; }
+      .film-bar.top .day-panel .flaps.accent .flap { width: 17px; height: 26px; font-size: 17px; line-height: 26px; }
+      .bottom-nav { gap: 6px; padding: 8px; }
+      .bottom-nav .nav-btn { padding: 8px 2px; }
+      .bottom-nav .nav-btn .nav-status { display: none; }
+      .bottom-nav .nav-btn .nav-label { font-size: 11px; }
+    }
+    /* Short game column: a slimmer sky arc and garland so the street outside keeps some room */
+    @container frame (max-height: 700px) {
+      .sky { height: 40px; margin: 2px 10px 2px; }
+      .film-bar.top { padding-top: 22px; }
+      .film-bar.top::before { height: 22px; background-size: 48px 22px; }
+      .out-view { min-height: 48px; }
+    }
+
+    /* Very short game column (a small desktop window): the toolbar must stay on screen, the street may shrink away */
+    @container frame (max-height: 580px) {
+      .sky { height: 28px; }
+      .sky-t { display: none; }
+      .out-view { min-height: 0; }
+      .bottom-nav { padding: 6px; gap: 6px; }
+      .bottom-nav .nav-btn { padding: 5px 2px; row-gap: 0; }
+      .bottom-nav .nav-btn > .sil { width: 22px; height: 22px; }
+      .bottom-nav .nav-btn .nav-status { display: none; }
+      .bottom-nav .nav-btn .nav-label { font-size: 11px; }
+    }
   </style>
 </head>
 <body>
