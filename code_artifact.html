@@ -1361,6 +1361,18 @@
     .stat-bar { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 6px; margin-top: 6px; font-size: 10.5px; color: var(--coffee-mid); }
     .stat-bar .gauge-track { height: 8px; display: block; }
     .stat-bar .gauge-fill { display: block; height: 100%; }
+    /* No day board: the day count sits under the moving sun/moon, the mode toggle at the arc's end */
+    .film-bar.top .day-panel, .film-bar.top::after { display: none !important; }
+    .film-bar.top { padding-bottom: 4px; }
+    .sky { margin: 0 10px 4px; }
+    .sky { flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .sky-in { width: min(100cqw, (100cqh - 28px) * 5); }
+    .sky-day { flex: none; background: none; border: 0; padding: 0 8px; cursor: pointer; font-size: 18px; line-height: 26px; font-weight: 900; letter-spacing: 1px; color: #3E2516; white-space: nowrap; }
+    .sky-day:hover { color: #8C5A3C; }
+    #wallBar[data-phase="night"] .sky-day { color: #4A3F5C; }
+    .sky-mode { position: absolute; right: -4px; bottom: 0; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #3E2516; background: #FFFBF2; font-size: 12px; cursor: pointer; display: grid; place-items: center; padding: 0; opacity: 0.55; }
+    body.ff-on .sky-mode { opacity: 1; background: #FFD24C; }
+    .sky-mode .sil { width: 14px; height: 14px; }
     .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
   </style>
 </head>
@@ -1395,6 +1407,8 @@
         <span class="sky-t">08:00</span><span class="sky-t end">18:00</span>
         <span class="sky-body" id="skyBody"></span>
         </div>
+        <button class="sky-day" id="skyDay" title="營業日（點開損益表與設定）"><b id="skyDayNum">第 1 天</b></button>
+        <button class="sky-mode" id="skyMode" title="切換遊戲模式" aria-label="切換遊戲模式">⏩</button>
       </div>
       <div class="day-panel">
         <div class="cal" id="calCard">
@@ -2120,6 +2134,7 @@
         document.getElementById('hudHearts').textContent = state.hearts;
         document.getElementById('hudCoins').textContent = state.coins;
         document.getElementById('hudDayFlaps').textContent = `第 ${state.day} 天`;
+        document.getElementById('skyDayNum').textContent = `第 ${state.day} 天`;
         document.getElementById('hudStreak').textContent = state.streak;
         document.getElementById('hudWeather').innerHTML = ico(WX_ICO[getWeather().id] || 'sun');
         document.getElementById('hudWeatherName').textContent = getWeather().name;
@@ -5334,6 +5349,10 @@
       document.getElementById('navCat').addEventListener('click', () => { SFX.click(); openCatModal(); });
       document.getElementById('navRnd').addEventListener('click', () => { SFX.click(); openRndModal(); });
       document.getElementById('dayCounter').addEventListener('click', () => { SFX.click(); openDailyModal(false); });
+      // The sky's day label and mode button stand in for the hidden day board
+      document.getElementById('skyDay').addEventListener('click', () => document.getElementById('dayCounter').click());
+      document.getElementById('skyMode').addEventListener('click', () => document.getElementById('btnMode').click());
+      document.getElementById('skyMode').innerHTML = ico('play');
       tickClock();
       setInterval(tickClock, 1000);
       document.getElementById('btnMode').addEventListener('click', () => {
