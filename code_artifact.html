@@ -1335,6 +1335,28 @@
     .out-view { flex: none; aspect-ratio: 16 / 9; height: auto; min-height: 0; }
     .bottom-nav { flex: none; min-height: 0; height: 50px; padding: 6px 8px; }
     .bottom-nav .nav-btn { padding: 4px 2px; }
+    /* Charts instead of sentences in the pop-ups */
+    .chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .chip { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: var(--coffee-mid); background: rgba(110, 71, 43, 0.08); border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+    .pnl-row { display: grid; grid-template-columns: 16px 1fr 44px; align-items: center; gap: 6px; padding: 2px 0; }
+    .pnl-ico { display: flex; color: var(--coffee-mid); }
+    .pnl-track { height: 10px; border-radius: 3px; background: rgba(110, 71, 43, 0.08); overflow: hidden; }
+    .pnl-bar { display: block; height: 100%; border-radius: 3px; background: var(--sage-dark); }
+    .pnl-bar.neg { background: var(--berry); opacity: 0.75; }
+    .pnl-num { font-size: 11px; font-weight: 800; text-align: right; color: var(--sage-dark); }
+    .pnl-num.neg { color: var(--berry); }
+    .pnl-empty { font-size: 11px; color: var(--mute); }
+    .pnl-net { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed rgba(110, 71, 43, 0.3); margin-top: 4px; padding-top: 4px; font-size: 11px; font-weight: 800; }
+    .pnl-net b { font-size: 16px; display: inline-flex; align-items: center; gap: 2px; }
+    .hist { display: flex; align-items: flex-end; gap: 6px; height: 78px; }
+    .hist-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; }
+    .hist-bar { width: 100%; max-width: 26px; border-radius: 3px 3px 0 0; background: var(--sage-dark); }
+    .hist-bar.neg { background: var(--berry); opacity: 0.75; }
+    .hist-val { font-size: 9px; font-weight: 800; color: var(--coffee-mid); }
+    .hist-day { font-size: 9px; color: var(--mute); }
+    .stat-bar { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 6px; margin-top: 6px; font-size: 10.5px; color: var(--coffee-mid); }
+    .stat-bar .gauge-track { height: 8px; display: block; }
+    .stat-bar .gauge-fill { display: block; height: 100%; }
     .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
   </style>
 </head>
@@ -3930,7 +3952,7 @@
                 <span class="tile-name">${m.short}</span>
                 <span class="tile-stock">${stock}${m.unit}</span>
                 <span class="tile-price">${opts.price}</span>
-                ${SHELF[key] ? (() => { const soon = expiringToday(key); return `<span class="tile-exp ${soon ? 'warn' : ''}">${soon ? `今晚到期 ${soon}${m.unit}` : `保存 ${SHELF[key]} 天`}</span>`; })() : ''}
+                ${SHELF[key] ? (() => { const soon = expiringToday(key); return `<span class="tile-exp icon-row ${soon ? 'warn' : ''}" title="${soon ? `今晚到期 ${soon}${m.unit}` : `保存 ${SHELF[key]} 天`}">${soon ? `${ico('warn', 'xs')}${soon}${m.unit}` : `${SHELF[key]}天`}</span>`; })() : ''}
               </button>
               ${opts.badge || ''}
             </div>`;
@@ -4810,7 +4832,7 @@
           const menuIds = getActiveRecipes().map(r => r.id);
           const isSecret = r => SECRET_RECIPES.includes(r);
           const lockNote = r => r.method && !hasEquipment(r.method) ? `需${EQUIPMENT.find(e => e.id === r.method).name}`
-            : r.learn && !knownIds.includes(r.id) ? `❤️${r.learn} 學會` : '研發解鎖';
+            : r.learn && !knownIds.includes(r.id) ? `❤️${r.learn}` : '🧪';
           if (!sel) sel = knownIds[0];
           const r = all.find(x => x.id === sel);
           const known = knownIds.includes(r.id);
@@ -4830,7 +4852,7 @@
           }
           body.innerHTML = silify(tabsHtml() + `
             <div class="paper-card row-between">
-              <span style="font-size:12px;font-weight:900;">已收集 ${knownIds.length} / ${all.length} · 菜單 ${menuIds.length} 款</span>
+              <span class="stat-bar" style="flex:1;margin:0;" title="已收集 ${knownIds.length} / ${all.length}，菜單 ${menuIds.length} 款">${ico('book', 'xs')}<span class="gauge-track"><span class="gauge-fill" style="width:${Math.round(knownIds.length / all.length * 100)}%;background:var(--gold);"></span></span><b>${knownIds.length}/${all.length}</b></span>
               <span class="tag">❤️ ${state.hearts}</span>
             </div>
             <div class="book-grid">
@@ -4840,7 +4862,7 @@
                   ${state.featured === x.id ? `<i class="book-star">${ico('spark', 'xs')}</i>` : ''}
                   <span class="book-ico">${ico(drinkIco(x))}</span>
                   <span class="book-name">${k || !isSecret(x) ? x.name : '？？？'}</span>
-                  <span class="book-note">${k ? (menuIds.includes(x.id) ? '供應中' : '未上架') : lockNote(x)}</span>
+                  <span class="book-note" title="${k ? (menuIds.includes(x.id) ? '供應中' : '未上架') : ''}">${k ? (menuIds.includes(x.id) ? ico('check', 'xs') : '—') : lockNote(x)}</span>
                 </button>`;
               }).join('')}
             </div>
@@ -4999,18 +5021,15 @@
                   <div class="cat-ava">${ico('cat')}</div>
                   <div>
                     <div style="font-size:14px;font-weight:900;">${cat.name} <span class="tag">Lv.${cat.level}</span></div>
-                    <div style="font-size:11px;color:var(--coffee-mid);">心情值：${cat.mood}% · 經驗：${cat.xp}/${nextXp}</div>
                   </div>
                 </div>
-                <span class="tag ok icon-row">+${ico('coin', 'xs')}${catTip()}/杯</span>
+                <span class="tag ok icon-row" title="每杯小費">+${ico('coin', 'xs')}${catTip()}</span>
               </div>
-              <div class="gauge-track" style="height:12px;margin-top:8px;">
-                <div class="gauge-fill" style="width:${pct}%;background:var(--gold);"></div>
-              </div>
+              <div class="stat-bar" title="心情 ${cat.mood}%">${ico('heart', 'xs')}<span class="gauge-track"><span class="gauge-fill" style="width:${cat.mood}%;background:var(--berry);"></span></span><b>${cat.mood}%</b></div>
+              <div class="stat-bar" title="經驗 ${cat.xp}/${nextXp}">${ico('spark', 'xs')}<span class="gauge-track"><span class="gauge-fill" style="width:${pct}%;background:var(--gold);"></span></span><b>${cat.xp}/${nextXp}</b></div>
             </div>
 
             <div class="paper-card">
-              <div style="font-size:12px;font-weight:900;margin-bottom:6px;">🐾 互動與照顧</div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                 <button class="btn-pixel" id="btnFeedCat" ${state.coins < 12 ? 'disabled' : ''}>
                   ${ico('fish', 'xs')} 餵食 ${ico('coin', 'xs')}12
@@ -5023,9 +5042,8 @@
 
             <div class="paper-card row-between">
               <div>
-                <div style="font-size:12px;font-weight:900;">✨ 店內巡邏模式</div>
-                <div style="font-size:11px;color:var(--coffee-mid);">
-                  ${cat.mode === 'tip' ? '目前：小費加碼模式（每杯額外 +🪙' + catTip() + '）' : '目前：招財陪客模式（巡店喵一聲 +🪙' + catMeow() + '）'}
+                <div style="font-size:12px;font-weight:900;" class="icon-row" title="${cat.mode === 'tip' ? '小費加碼模式：每杯額外 +' + catTip() : '招財陪客模式：巡店喵一聲 +' + catMeow()}">
+                  ${ico(cat.mode === 'tip' ? 'cup' : 'paw', 'xs')} ${cat.mode === 'tip' ? '每杯' : '巡店'} +${ico('coin', 'xs')}${cat.mode === 'tip' ? catTip() : catMeow()}
                 </div>
               </div>
               <button class="icon-btn" id="btnToggleCatMode" title="切換巡邏模式" aria-label="切換巡邏模式">${ico('swap')}</button>
@@ -5140,72 +5158,85 @@
         const netProfit = grossProfit - totalOpex;
         const marginPct = totalRev > 0 ? Math.round((grossProfit / totalRev) * 100) : 0;
 
-        openModal(isWelcome ? '☀️ 歡迎回到午後咖啡廳！' : '📊 每日開店與財務損益表', (body) => {
+        openModal(isWelcome ? '☀️ 歡迎回到午後咖啡廳！' : '📊 營業日', (body) => {
+          const pnl = [
+            ['☕', `飲品銷售收入（${s.cups} 杯）`, s.revenue],
+            ['✨', '拉花與貓店長小費', s.tips],
+            ['📦', '原料銷貨成本', -s.cogs],
+            ['🏠', '店租／水電蒸氣', -(s.rent + s.utilities)],
+            ['🐱', '貓咪／研發費用', -(s.catExpense + s.rndExpense)],
+            [ico('broom', 'xs'), '過期報廢', -(s.waste || 0)],
+          ].filter(r => r[2] !== 0);
+          const pMax = Math.max(1, ...pnl.map(r => Math.abs(r[2])));
+          const hist = (state.historyLogs || []).slice(0, 7).reverse();
+          const hMax = Math.max(1, ...hist.map(h => Math.abs(h.net)));
+          const restock = state.lastRestock && state.lastRestock.day === state.day && state.lastRestock.spent ? state.lastRestock : null;
           body.innerHTML = silify(`
             <div class="paper-card" style="background:#FFF5DC;">
               <div class="row-between">
                 <div>
-                  <div style="font-size:14px;font-weight:900;">第 ${state.day} 天營業中</div>
-                  <div style="font-size:11px;color:var(--coffee-mid);">連續登入：🔥 ${state.streak} 天</div>
-                  <div style="font-size:11px;color:var(--coffee-mid);">${getWeather().icon} ${getWeather().name}（來客 ×${getWeather().traffic}）· 營業 08:00–18:00 · 現在 ${isOpen() ? fmtClock(state.clock) : '已打烊'}</div>
+                  <div style="font-size:14px;font-weight:900;">第 ${state.day} 天</div>
+                  <div class="chips">
+                    <span class="chip" title="連續登入 ${state.streak} 天">🔥${state.streak}</span>
+                    <span class="chip" title="${getWeather().name}，來客 ×${getWeather().traffic}">${getWeather().icon}×${getWeather().traffic}</span>
+                    <span class="chip" title="營業 08:00–18:00">${isOpen() ? fmtClock(state.clock) : '🌙'}</span>
+                  </div>
                 </div>
-                <button class="btn-pixel" id="btnClaimDaily" ${canClaim ? '' : 'disabled'}>
-                  ${canClaim ? '🎁 領取今日開店禮' : '✅ 今日已簽到'}
+                <button class="btn-pixel" id="btnClaimDaily" ${canClaim ? '' : 'disabled'} title="每日登入贈送 50 金幣、30g 精品咖啡豆" aria-label="${canClaim ? '領取今日開店禮' : '今日已簽到'}">
+                  ${canClaim ? '🎁 🪙50 🫘30g' : '✅'}
                 </button>
-              </div>
-              <div style="font-size:11px;color:var(--coffee-mid);margin-top:6px;">
-                每日登入贈送：🪙 +50 金幣、🫘 +30g 精品咖啡豆
               </div>
             </div>
 
             <div class="paper-card">
-              <div class="row-between" style="margin-bottom:4px;">
-                <span style="font-size:13px;font-weight:900;">🧾 今日財務損益表 (P&L)</span>
-                <span class="tag ${netProfit >= 0 ? 'ok' : 'warn'}">毛利率 ${marginPct}%</span>
+              <div class="row-between" style="margin-bottom:6px;">
+                <span style="font-size:13px;font-weight:900;" class="icon-row">🧾 今日損益</span>
+                <span class="tag ${netProfit >= 0 ? 'ok' : 'warn'}" title="毛利率">毛利 ${marginPct}%</span>
               </div>
-              <table class="ledger-table">
-                <tr><td>☕ 飲品銷售收入 (${s.cups} 杯)</td><td class="num">+🪙 ${s.revenue}</td></tr>
-                <tr><td>✨ 拉花與貓店長小費</td><td class="num">+🪙 ${s.tips}</td></tr>
-                <tr><td>📦 原料銷貨成本 (COGS)</td><td class="num">-🪙 ${s.cogs}</td></tr>
-                <tr><td>🏠 固定店租 / 水電蒸氣</td><td class="num">-🪙 ${s.rent + s.utilities}</td></tr>
-                <tr><td>🐱 貓咪 / 🧪 研發費用</td><td class="num">-🪙 ${s.catExpense + s.rndExpense}</td></tr>
-                <tr><td>🧹 過期報廢損失</td><td class="num">-🪙 ${s.waste || 0}</td></tr>
-                <tr class="total-row">
-                  <td>今日營業淨利 (Net Profit)</td>
-                  <td class="num" style="color:${netProfit >= 0 ? 'var(--sage-dark)' : 'var(--berry)'};">
-                    ${netProfit >= 0 ? '+' : ''}🪙 ${netProfit}
-                  </td>
-                </tr>
-              </table>
-              <div style="font-size:10.5px;color:var(--coffee-mid);margin-top:6px;">
-                今日採購現金支出：🪙 ${s.cost} ｜ 獲得好評：❤️ +${s.heartsEarned}
-                ${state.lastRestock && state.lastRestock.day === state.day && state.lastRestock.spent ? `<br>🚚 今早自動補貨：${escHtml(state.lastRestock.bought.join('、'))}（🪙${state.lastRestock.spent}）` : ''}
+              ${pnl.length ? pnl.map(([i, name, v]) => `
+                <div class="pnl-row" title="${name}">
+                  <span class="pnl-ico" aria-label="${name}">${i}</span>
+                  <span class="pnl-track"><span class="pnl-bar ${v < 0 ? 'neg' : ''}" style="width:${Math.max(3, Math.abs(v) / pMax * 100)}%"></span></span>
+                  <span class="pnl-num ${v < 0 ? 'neg' : ''}">${v > 0 ? '+' : '−'}${Math.abs(v)}</span>
+                </div>`).join('') : '<div class="pnl-empty">☕ 0</div>'}
+              <div class="pnl-net" title="今日營業淨利">
+                <span>淨利</span>
+                <b style="color:${netProfit >= 0 ? 'var(--sage-dark)' : 'var(--berry)'};">${netProfit >= 0 ? '+' : ''}🪙${netProfit}</b>
+              </div>
+              <div class="chips" style="margin-top:6px;">
+                <span class="chip" title="今日採購現金支出">🛒${s.cost}</span>
+                <span class="chip" title="今日獲得好評">❤️+${s.heartsEarned}</span>
+                ${restock ? `<span class="chip" title="今早自動補貨：${escHtml(restock.bought.join('、'))}">🚚${restock.spent}</span>` : ''}
               </div>
             </div>
 
-            ${state.historyLogs && state.historyLogs.length > 0 ? `
+            ${hist.length ? `
               <div class="paper-card">
-                <div style="font-size:12px;font-weight:900;margin-bottom:4px;">🗂 歷史營業紀錄</div>
-                ${state.historyLogs.slice(0, 4).map(h => `
-                  <div class="row-between" style="font-size:11px;padding:2px 0;">
-                    <span>第 ${h.day} 天 (${h.cups} 杯)</span>
-                    <span style="font-weight:800;">淨利 ${h.net >= 0 ? '+' : ''}🪙${h.net}</span>
-                  </div>
-                `).join('')}
+                <div style="font-size:12px;font-weight:900;margin-bottom:4px;" class="icon-row">📊 近 ${hist.length} 天淨利</div>
+                <div class="hist" role="img" aria-label="${hist.map(h => `第${h.day}天 ${h.cups}杯 淨利${h.net}`).join('，')}">
+                  ${hist.map(h => `
+                    <div class="hist-col" title="第 ${h.day} 天：${h.cups} 杯，淨利 ${h.net}">
+                      <span class="hist-val">${h.net >= 1000 || h.net <= -1000 ? (h.net / 1000).toFixed(1) + 'k' : h.net}</span>
+                      <span class="hist-bar ${h.net < 0 ? 'neg' : ''}" style="height:${Math.max(4, Math.abs(h.net) / hMax * 100)}%"></span>
+                      <span class="hist-day">${h.day}</span>
+                    </div>`).join('')}
+                </div>
               </div>
             ` : ''}
 
-            <div class="paper-card row-between">
-              <div style="font-size:11px;color:var(--coffee-mid);">${isOpen() ? `今日客人 ${state.served} / ${state.dayQuota}，也可以提早打烊` : '今天的客人都招待完了！'}<br>結算店租 (🪙${s.rent}) 並開始下一天</div>
-              <button class="btn-pixel dark" id="btnNextDay">${isOpen() ? '🌙 提早打烊' : '☀️ 開始下一天'}</button>
+            <div class="paper-card">
+              <div class="row-between" style="gap:10px;">
+                <div style="flex:1;min-width:0;" title="今日客人 ${state.served} / ${state.dayQuota}">
+                  <div class="icon-row" style="font-size:11px;font-weight:800;">☕ ${state.served}/${state.dayQuota}</div>
+                  <div class="gauge-track" style="height:8px;margin-top:3px;"><div class="gauge-fill" style="width:${Math.round(state.served / Math.max(1, state.dayQuota) * 100)}%;background:var(--gold);"></div></div>
+                </div>
+                <button class="btn-pixel dark" id="btnNextDay" title="結算店租 ${s.rent} 並開始下一天">${isOpen() ? '🌙 打烊' : '☀️ 下一天'} −🪙${s.rent}</button>
+              </div>
             </div>
 
-            <div class="paper-card">
-              <div class="row-between" style="font-size:12px;font-weight:900;margin-bottom:6px;">
-                <span class="icon-row">${ico('coin', 'xs')}${state.coins}　${ico('heart', 'xs')}${state.hearts}</span>
-                <span>${isOpen() ? fmtClock(state.clock) : '打烊'} · 客人 ${state.served}/${state.dayQuota} · 連登 ${state.streak} 日</span>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <div class="paper-card row-between">
+              <span class="icon-row" style="font-size:12px;font-weight:900;">${ico('coin', 'xs')}${state.coins}　${ico('heart', 'xs')}${state.hearts}</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
                 <button class="icon-btn" data-proxy="btnMute" title="${SFX.muted ? '開啟音效' : '關閉音效'}" aria-label="${SFX.muted ? '開啟音效' : '關閉音效'}">${ico(SFX.muted ? 'mute' : 'sound')}</button>
                 <button class="icon-btn" data-proxy="btnPause" title="${state.paused ? '繼續營業' : '暫停營業'}" aria-label="${state.paused ? '繼續營業' : '暫停營業'}">${ico(state.paused ? 'play' : 'pause')}</button>
                 ${document.getElementById('btnDesk').style.display !== 'none' ? `<button class="icon-btn" data-proxy="btnDesk" title="${document.getElementById('btnDesk').title}" aria-label="${document.getElementById('btnDesk').title}">${ico('pin')}</button>` : ''}
