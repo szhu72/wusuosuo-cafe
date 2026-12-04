@@ -1324,7 +1324,12 @@
     .sky-t { display: none; }
     .film-bar.top { flex: 1 1 auto; display: flex; flex-direction: column; padding-top: 20px; }
     .film-bar.top::before { height: 20px; background-size: 44px 20px; }
-    .sky { flex: 1 1 22px; height: auto; min-height: 22px; margin: 0 10px 2px; }
+    .sky { flex: 1 1 22px; height: auto; min-height: 22px; margin: 0 10px 2px; container-type: size; display: flex; align-items: flex-end; justify-content: center; }
+    /* the arc and sun keep the viewBox's 5:1 shape whatever size the sky gets */
+    .sky-in { position: relative; width: min(100cqw, 500cqh); aspect-ratio: 5 / 1; }
+    /* icons and round avatars keep their square box instead of being squeezed in narrow flex rows */
+    .sil, .cat-ava, .icon-btn { flex-shrink: 0; }
+    .tag.icon-row { white-space: nowrap; }
     .film-bar.top .day-panel { flex: none; margin-bottom: 6px; }
     .film { flex: none; aspect-ratio: 16 / 9; min-height: 0; }
     .out-view { flex: none; aspect-ratio: 16 / 9; height: auto; min-height: 0; }
@@ -1359,9 +1364,11 @@
     <main class="cafe-stage" id="cafeStage">
       <div class="film-bar top" id="wallBar">
       <div class="sky" id="sky" aria-hidden="true">
+        <div class="sky-in">
         <svg class="sky-arc" viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M10 58 Q150 -22 290 58"/></svg>
         <span class="sky-t">08:00</span><span class="sky-t end">18:00</span>
         <span class="sky-body" id="skyBody"></span>
+        </div>
       </div>
       <div class="day-panel">
         <div class="cal" id="calCard">
