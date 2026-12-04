@@ -2258,20 +2258,22 @@
       });
 
       // Organic Rounded Pixel-Papercraft Drawing Helpers
+      // Paper-cut layers: nearer layers cast longer, darker shadows (back 2 · middle 5 · front 9)
+      let paperDepth = 5;
       function paperRect(x, y, w, h, fill, stroke = '#3E2516', shadow = true, r = 8) {
         const rx = Math.round(x), ry = Math.round(y), rw = Math.round(w), rh = Math.round(h);
         const rad = Math.min(r, rw / 2, rh / 2);
         if (shadow) {
-          ctx.fillStyle = 'rgba(62, 37, 22, 0.18)';
+          ctx.fillStyle = `rgba(62, 37, 22, ${0.12 + paperDepth * 0.022})`;
           ctx.beginPath();
-          ctx.roundRect(rx + 4, ry + 5, rw, rh, rad);
+          ctx.roundRect(rx + paperDepth * 0.8, ry + paperDepth, rw, rh, rad);
           ctx.fill();
         }
         ctx.fillStyle = fill;
         ctx.beginPath();
         ctx.roundRect(rx, ry, rw, rh, rad);
         ctx.fill();
-        if (stroke) {
+        if (stroke && stroke !== '#3E2516') {
           ctx.strokeStyle = stroke;
           ctx.lineWidth = 2.5;
           ctx.stroke();
@@ -2294,14 +2296,15 @@
           ctx.beginPath();
           ctx.ellipse(lx + side * 7, ly, 7, 4, side * 0.45, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = '#3E2516';
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = EDGE;
+          ctx.lineWidth = 1;
           ctx.stroke();
         }
       }
 
       const INK = '#3E2516';
-      function strokeIt(w = 1.5, c = INK) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }
+      const EDGE = 'rgba(62, 37, 22, 0.28)'; // cut-paper edge instead of an ink outline
+      function strokeIt(w = 1.5, c = INK) { ctx.strokeStyle = c === INK ? EDGE : c; ctx.lineWidth = c === INK ? w * 0.6 : w; ctx.stroke(); }
 
       // Terracotta pot: tapered body, rolled rim, a glaze band, dark soil and a highlight
       function drawPot(x, y, w = 32, h = 28) {
@@ -2555,23 +2558,20 @@
         ctx.scale(scale, scale);
         ctx.translate(-camX, -VIEW_TOP);
 
-        // 1. Warm Cream Wall & Soft Wood Wainscoting
-        const wallGrad = ctx.createLinearGradient(0, 0, 0, 330);
-        wallGrad.addColorStop(0, '#FDF7EB');
-        wallGrad.addColorStop(1, '#F1E5D1');
-        ctx.fillStyle = wallGrad;
+        // 1. Back paper layer: flat cream wall, wood wainscot with cut-in panels
+        paperDepth = 2;
+        ctx.fillStyle = '#F5EAD6';
         ctx.fillRect(0, 0, WORLD_W, 335);
-
-        // Wainscoting with rounded arched panels
         ctx.fillStyle = '#B88456';
         ctx.fillRect(0, 238, WORLD_W, 102);
-        paperRect(0, 232, WORLD_W, 10, '#C99667', '#3E2516', false, 0);
-        ctx.strokeStyle = 'rgba(62, 37, 22, 0.35)';
-        ctx.lineWidth = 2;
+        ctx.fillStyle = 'rgba(62, 37, 22, 0.16)';
+        ctx.fillRect(0, 238, WORLD_W, 5);
+        paperRect(0, 232, WORLD_W, 8, '#C99667', INK, false, 0);
+        ctx.fillStyle = '#AD794C';
         for (let wx = 12; wx < WORLD_W; wx += 52) {
           ctx.beginPath();
-          ctx.roundRect(wx, 250, 38, 76, 8);
-          ctx.stroke();
+          ctx.roundRect(wx, 252, 38, 74, 8);
+          ctx.fill();
         }
 
         // 2. Large Arched-Top Sunlit Window (spans Center-Right)
@@ -2672,36 +2672,13 @@
         ctx.lineTo(520, 256);
         ctx.stroke();
 
-        // 3. Wooden Stepped Floor + Cozy Cream Rug & Stepping Stones
-        ctx.fillStyle = '#D5A272';
-        ctx.fillRect(0, 335, WORLD_W, 82);
-        ctx.fillStyle = '#C48B5A';
-        ctx.fillRect(0, 417, WORLD_W, 38);
-        ctx.fillStyle = '#EAE0D0';
-        ctx.fillRect(0, 455, WORLD_W, 65);
-
-        // Curved wood grain arcs & step lip
-        ctx.strokeStyle = 'rgba(93, 58, 34, 0.28)';
-        ctx.lineWidth = 2;
-        for (let fx = 0; fx < WORLD_W; fx += 72) {
-          ctx.beginPath();
-          ctx.moveTo(fx, 335);
-          ctx.quadraticCurveTo(fx - 12, 375, fx - 24, 417);
-          ctx.stroke();
-        }
-        // Soft oval woven rug under window seat
-        ctx.fillStyle = 'rgba(255, 251, 242, 0.65)';
-        ctx.beginPath();
-        ctx.ellipse(140, 368, 86, 22, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#A97954';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Rounded stepping stones on foreground path
-        [[110, 482, 46, 18], [210, 474, 52, 20], [360, 486, 48, 17], [510, 476, 56, 20], [670, 484, 50, 18], [810, 475, 48, 19]].forEach(([sx, sy, sw, sh]) => {
-          paperRect(sx, sy, sw, sh, '#D6C9B6', '#8C7A66', false, 9);
+        // 3. Floor in depth bands: lighter far away, darker toward the viewer
+        [[335, '#DDB487'], [362, '#D3A574'], [396, '#C8955F'], [430, '#BE8A55']].forEach(([fy, c]) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(0, fy, WORLD_W, WORLD_H - fy);
         });
+        ctx.fillStyle = 'rgba(62, 37, 22, 0.18)';
+        ctx.fillRect(0, 335, WORLD_W, 6); // the wall's shadow on the floor
 
         // 4. Hanging Vines & Glowing String Lights
         drawVine(64, 72, 6);
@@ -2735,66 +2712,30 @@
           ctx.beginPath();
           ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = '#3E2516';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = EDGE;
+          ctx.lineWidth = 1.2;
           ctx.stroke();
         });
 
-        // 5. ZONE 0: Window Seating Area (x: 40..280)
-        paperRect(45, 112, 58, 46, '#C8D8B9', '#3E2516', true, 10);
-        ctx.fillStyle = '#6D8B58';
-        ctx.beginPath();
-        ctx.arc(68, 140, 12, 0, Math.PI * 2);
-        ctx.arc(84, 136, 10, 0, Math.PI * 2);
-        ctx.fill();
-        paperRect(120, 146, 76, 14, '#8C5A3C', '#3E2516', true, 6);
-        // Rounded ceramic vase + dried flowers
-        paperRect(145, 120, 20, 26, '#FFFBF2', '#3E2516', false, 8);
-        ctx.fillStyle = '#E8A838';
-        [149, 155, 161].forEach((fx, i) => {
-          ctx.beginPath();
-          ctx.arc(fx, 111 - (i % 2) * 3, 4, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Cozy Cafe Table & Rounded Chairs
-        paperRect(58, 304, 34, 46, '#C48B5A', '#3E2516', true, 10);
-        paperRect(186, 304, 34, 46, '#C48B5A', '#3E2516', true, 10);
-        paperRect(133, 304, 14, 48, '#8C5A3C', '#3E2516', true, 5);
-        paperRect(88, 288, 104, 16, '#E8C59B', '#3E2516', true, 8);
-
-        // Curved croissant & glowing candle on table
-        ctx.fillStyle = '#FFFBF2';
-        ctx.beginPath(); ctx.ellipse(115, 284, 17, 4, 0, 0, Math.PI * 2); ctx.fill(); strokeIt(1.3);
-        drawCroissant(115, 279, 0.9, -0.08);
-
-        paperRect(150, 272, 10, 16, '#FFFBF2', '#3E2516', false, 4);
-        const flameY = 266 + Math.sin(time * 0.01) * 1.2;
-        const cGlow = ctx.createRadialGradient(155, flameY, 1, 155, flameY, 16);
-        cGlow.addColorStop(0, 'rgba(255, 210, 76, 0.55)');
-        cGlow.addColorStop(1, 'rgba(255, 210, 76, 0)');
-        ctx.fillStyle = cGlow;
-        ctx.beginPath();
-        ctx.arc(155, flameY, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#FFD24C';
-        ctx.beginPath();
-        ctx.ellipse(155, flameY, 3.5, 5.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 6. ZONE 1: Barista Counter & Espresso Machine (x: 290..620)
-        // Chalkboard Menu with rounded frame
-        paperRect(236, 104, 108, 78, '#463326', '#8C5A3C', true, 12);
+        // 5. Back wall: chalkboard menu by the seats, back-bar shelves behind the counter
+        paperRect(52, 100, 108, 78, '#463326', '#8C5A3C', true, 12);
         ctx.fillStyle = '#FFFBF2';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         const lines = state.boardSpecial.split(' ');
-        ctx.fillText(lines[0] || '今日特調', 290, 132);
+        ctx.fillText(lines[0] || '今日特調', 106, 128);
         ctx.fillStyle = '#FFE0A3';
-        ctx.fillText(lines.slice(1).join(' ') || 'Latte 80', 290, 156);
+        ctx.fillText(lines.slice(1).join(' ') || 'Latte 80', 106, 152);
         ctx.textAlign = 'left';
+        [128, 172].forEach(sy => paperRect(228, sy, 124, 7, '#A86F45', INK, true, 2));
+        [[236, 108, 12, 20, '#F3E8D6'], [254, 112, 12, 16, '#E07A3F'], [272, 106, 12, 22, '#F3E8D6'], [292, 112, 14, 16, '#C7A77C'], [314, 108, 12, 20, '#F3E8D6'], [332, 113, 12, 15, '#8C5A3C'],
+         [238, 154, 14, 18, '#C7A77C'], [262, 156, 12, 16, '#F3E8D6'], [282, 152, 12, 20, '#E07A3F'], [302, 156, 14, 16, '#F3E8D6']].forEach(([jx, jy, jw, jh, jc]) => {
+          paperRect(jx, jy, jw, jh, jc, INK, true, 3);
+        });
 
-        // Main Counter with rounded cream countertop
+        // 6. Middle paper layer: barista behind the counter, then the counter and machines
+        paperDepth = 5;
+        drawPerson({ x: 470, y: 242, h: 1.05, hat: 'cap', seed: 3, walk: 0 }, 'stand', -1, time);
         paperRect(300, 260, 260, 94, '#C48B5A', '#3E2516', true, 12);
         paperRect(290, 244, 280, 20, '#FAF2E4', '#3E2516', true, 10);
 
@@ -2882,30 +2823,28 @@
         }
 
         // Organic Potted Plants
-        drawOrganicPlant(32, 344, 'monstera', time);
         drawOrganicPlant(272, 378, 'succulent', time);
         drawOrganicPlant(576, 344, 'snake', time);
-        drawOrganicPlant(882, 344, 'monstera', time);
 
         // 7b. Room light: time-of-day tint, the sun patch on the floor, lamp glow at night
         ctx.fillStyle = L.roomTint;
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
         if (L.beam > 0) {
-          const slant = L.slant; // the patch slides across the floor as the sun moves
-          const g = ctx.createLinearGradient(0, 256, 0, 420);
-          g.addColorStop(0, `rgba(255, 226, 160, ${L.beam * 0.9})`);
-          g.addColorStop(1, 'rgba(255, 226, 160, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(372, 256);
-          ctx.lineTo(668, 256);
-          ctx.lineTo(668 + slant, 420);
-          ctx.lineTo(372 + slant, 420);
-          ctx.closePath();
-          ctx.fill();
+          // Window light: a flat paper-cut patch on the floor, split by the mullion; slides as the sun moves
+          const slant = L.slant;
+          ctx.fillStyle = `rgba(255, 236, 190, ${Math.min(0.55, L.beam * 1.2)})`;
+          [[372, 512], [528, 668]].forEach(([a, b]) => {
+            ctx.beginPath();
+            ctx.moveTo(a + slant * 0.35, 341);
+            ctx.lineTo(b + slant * 0.35, 341);
+            ctx.lineTo(b + 30 + slant, 430);
+            ctx.lineTo(a + 30 + slant, 430);
+            ctx.closePath();
+            ctx.fill();
+          });
         }
         if (L.night) {
-          [[155, 266], [440, 120], [760, 120]].forEach(([gx, gy]) => {
+          [[170, 328], [440, 120], [760, 120]].forEach(([gx, gy]) => {
             const lg = ctx.createRadialGradient(gx, gy, 2, gx, gy, 130);
             lg.addColorStop(0, 'rgba(255, 200, 110, 0.38)');
             lg.addColorStop(1, 'rgba(255, 200, 110, 0)');
@@ -2917,6 +2856,7 @@
         // 8. Cat Manager Patrolling & Customers Walking/Sitting
         updateAndDrawCat(time);
         updateAndDrawCustomers(time);
+        drawFrontLayer(time, scale);
 
         // 9. Floating Rewards
         for (let i = floatingRewards.length - 1; i >= 0; i--) {
@@ -2935,6 +2875,53 @@
         }
 
         ctx.restore();
+      }
+
+      // Front paper layer: the nearest table and foliage, drawn over the people so they sit inside the room
+      function drawFrontLayer(time, scale) {
+        paperDepth = 9;
+        // window-seat table; seated guests sit at x≈203 between table and chair
+        paperRect(224, 290, 9, 60, '#9C6440', INK, true, 4);
+        paperRect(188, 340, 46, 10, '#9C6440', INK, true, 4);
+        paperRect(194, 350, 6, 90, '#7E4E31', INK, true, 2);
+        paperRect(224, 350, 6, 90, '#7E4E31', INK, true, 2);
+        paperRect(140, 360, 14, 80, '#7E4E31', INK, true, 3);
+        paperRect(92, 346, 112, 16, '#B47A4E', INK, true, 6);
+        ctx.fillStyle = '#FFFBF2';
+        ctx.beginPath(); ctx.ellipse(122, 345, 17, 4, 0, 0, Math.PI * 2); ctx.fill();
+        drawCroissant(122, 340, 0.9, -0.08);
+        paperRect(165, 330, 10, 16, '#FFFBF2', INK, false, 4);
+        const flameY = 324 + Math.sin(time * 0.01) * 1.2;
+        const cGlow = ctx.createRadialGradient(170, flameY, 1, 170, flameY, 16);
+        cGlow.addColorStop(0, 'rgba(255, 210, 76, 0.55)');
+        cGlow.addColorStop(1, 'rgba(255, 210, 76, 0)');
+        ctx.fillStyle = cGlow;
+        ctx.beginPath(); ctx.arc(170, flameY, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFD24C';
+        ctx.beginPath(); ctx.ellipse(170, flameY, 3.5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // foreground foliage: dark cut-paper leaves with a long offset shadow, gently swaying
+        ctx.save();
+        ctx.shadowColor = 'rgba(30, 20, 10, 0.32)';
+        ctx.shadowOffsetX = 6 * scale;
+        ctx.shadowOffsetY = 8 * scale;
+        const sway = Math.sin(time * 0.0011) * 0.05;
+        const fan = (bx, by, n, len, dir, cols) => {
+          for (let i = 0; i < n; i++) {
+            const a = (dir > 0 ? Math.PI : 0) + (i - (n - 1) / 2) * 0.42 + sway * (i % 2 ? 1 : -1);
+            drawLeaf(bx + (i - (n - 1) / 2) * 6, by, len * (0.8 + 0.25 * ((i * 7) % 3) / 2), len * 0.3, a, cols[i % cols.length], i % 2 === 0);
+          }
+        };
+        const DARK = ['#4F6E44', '#5E7F50', '#45633B'];
+        fan(30, 410, 5, 62, 0, DARK);
+        fan(930, 412, 5, 66, 0, DARK);
+        fan(800, 438, 4, 44, 0, DARK);
+        fan(262, 30, 4, 54, 1, DARK);
+        fan(905, 30, 5, 60, 1, DARK);
+        ctx.restore();
+        paperRect(8, 404, 46, 30, '#8C4A33', INK, true, 4);
+        paperRect(906, 406, 48, 30, '#8C4A33', INK, true, 4);
+        paperDepth = 5;
       }
 
       // ---- Light of the day: keyframes by in-game minute, blended, then shaded by the weather
@@ -3149,11 +3136,11 @@
         const h = c.h || 1;
         const x = c.x;
         const sitting = pose === 'sit';
-        const feet = sitting ? 348 : c.y + 40;
+        const feet = sitting ? 392 : c.y + 40;
         const ph = c.walk || 0;
         const swing = pose === 'walk' ? Math.sin(ph) : 0;
         const bob = pose === 'walk' ? Math.abs(Math.cos(ph)) * 2 : Math.sin(time * 0.003 + c.seed) * 0.8; // step bounce / breathing
-        const hip = sitting ? 300 : feet - 34 * h - bob;
+        const hip = sitting ? 338 : feet - 34 * h - bob;
         const shoulder = hip - 30 * h;
         const headY = shoulder - 12 * h;
 
