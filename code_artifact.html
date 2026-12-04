@@ -1319,15 +1319,15 @@
     .bottom-nav .nav-btn { padding: 8px 2px; }
     .bottom-nav .nav-btn > .sil { width: 24px; height: 24px; }
     #dayCounter .cal-page, #btnMode .cal-page { padding: 0; }
-    /* Proportions: the cafe is the game, so it takes most of the height; the street is a strip */
+    /* Proportions: cafe and street are both fixed 16:9; spare height goes to the sky above */
     .cafe-stage { flex: 1 1 auto; min-height: 0; }
     .sky-t { display: none; }
-    .film-bar.top { flex: none; padding-top: 20px; }
+    .film-bar.top { flex: 1 1 auto; display: flex; flex-direction: column; padding-top: 20px; }
     .film-bar.top::before { height: 20px; background-size: 44px 20px; }
-    .sky { height: 22px; margin: 0 10px 2px; }
-    .film-bar.top .day-panel { margin-bottom: 6px; }
-    .film { flex: 1 1 243px; aspect-ratio: auto; min-height: 0; }
-    .out-view { flex: 1 1 72px; min-height: 0; }
+    .sky { flex: 1 1 22px; height: auto; min-height: 22px; margin: 0 10px 2px; }
+    .film-bar.top .day-panel { flex: none; margin-bottom: 6px; }
+    .film { flex: none; aspect-ratio: 16 / 9; min-height: 0; }
+    .out-view { flex: none; aspect-ratio: 16 / 9; height: auto; min-height: 0; }
     .bottom-nav { flex: none; min-height: 0; height: 50px; padding: 6px 8px; }
     .bottom-nav .nav-btn { padding: 4px 2px; }
     .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
