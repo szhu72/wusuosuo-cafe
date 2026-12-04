@@ -1294,6 +1294,32 @@
     /* One fixed 270×480 design on every screen; JS scales it to fit with zoom */
     .phone-frame, body.desk .phone-frame { width: 270px; height: 480px; max-height: none; flex: none; }
     @media (max-width: 500px) { .phone-frame { border-radius: 0; border-width: 0; } }
+
+    /* Lean layout: numbers and icons only; the full names stay in title / aria-label */
+    .film-bar.top .day-panel { flex-wrap: nowrap; gap: 4px; padding: 4px; margin: 0 2px 6px; }
+    .day-panel > #calCard { flex: 3.6 1 0; }
+    .day-panel > #dayCounter { flex: 1.5 1 0; }
+    .day-panel > #btnMode { flex: 1 1 0; }
+    .cal-body.dt { gap: 4px; }
+    .dt-clock { padding-left: 4px; gap: 1px; }
+    .dt-clock .flap, .dt-clock .flaps.sec .flap { width: 11px; height: 22px; font-size: 14px; line-height: 22px; border-radius: 3px; }
+    .dt-clock i { font-size: 13px; }
+    .day-panel > .cal .cal-page, #calCard .cal-page { height: 44px; }
+    .day-panel > .cal .cal-head, #calCard .cal-head, #modeLabel, #hudWeatherName { display: none !important; }
+    #dayCounter .cal-page { flex-direction: row; align-items: center; justify-content: center; gap: 3px; }
+    #dayCounter .cal-page > .cal-body, #dayCounter .cal-page > .cal-foot { flex: none; padding: 0; margin: 0; border: 0; }
+    .film-bar.top .day-panel .flaps.accent .flap { width: 12px; height: 22px; font-size: 14px; line-height: 22px; }
+    #dayCounter .cal-page { gap: 1px; }
+    #calD { font-size: 21px; }
+    .mode-switch { width: 34px; height: 22px; }
+    .ms-knob { width: 16px; height: 16px; }
+    body.ff-on #btnMode .ms-knob { left: 15px; }
+    #btnMode .cal-body .ms-knob .sil { width: 12px; height: 12px; }
+    .bottom-nav .nav-btn .nav-label, .bottom-nav .nav-btn .nav-status { display: none !important; }
+    .bottom-nav .nav-btn { padding: 8px 2px; }
+    .bottom-nav .nav-btn > .sil { width: 24px; height: 24px; }
+    #dayCounter .cal-page, #btnMode .cal-page { padding: 0; }
+    .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -1372,7 +1398,7 @@
       </div>
       </div>
 
-      <div class="film"><canvas id="cafeCanvas"></canvas><div class="ff-film">⏩ ×4 貓店長營業中</div><div class="day-prog"><div id="hudProg"></div></div></div>
+      <div class="film"><canvas id="cafeCanvas"></canvas><div class="ff-film" title="貓店長代班中（×4 快轉）">⏩ ×4</div><div class="day-prog"><div id="hudProg"></div></div></div>
 
       <div class="film-bar bottom">
       <!-- Active Order Floating Card -->
