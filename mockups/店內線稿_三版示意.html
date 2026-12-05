@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>午後咖啡廳｜中間店內畫面・線稿三版示意</title>
+<style>
+  :root { --paper: #F3ECDD; --ink: #1E1A16; --mute: #8A7F70; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E6DDCB; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: var(--ink); }
+  header { padding: 20px 20px 4px; text-align: center; }
+  header h1 { font-size: 18px; margin: 0 0 4px; }
+  header p { font-size: 13px; color: #5C5246; margin: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; padding: 18px 12px 40px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 300px; }
+  .col h2 { font-size: 15px; margin: 0; }
+  .col p { font-size: 12px; color: #5C5246; margin: 0; line-height: 1.6; text-align: left; width: 100%; }
+  /* phone frame: top / middle / bottom thirds as in the game */
+  .phone { width: 300px; border: 3px solid var(--ink); border-radius: 26px; background: var(--paper); overflow: hidden; display: flex; flex-direction: column; }
+  .ph-top { height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--mute); font-size: 12px; border-bottom: 1px dashed #C9BDA8; }
+  .ph-top b { font-size: 17px; color: #3E2516; }
+  .ph-bot { height: 169px; display: grid; place-items: center; color: var(--mute); font-size: 12px; border-top: 1px dashed #C9BDA8; background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(0,0,0,.025) 8px 16px); }
+  .ph-nav { height: 52px; border-top: 1px dashed #C9BDA8; display: flex; justify-content: space-around; align-items: center; color: var(--mute); font-size: 18px; }
+  .stage { position: relative; width: 300px; aspect-ratio: 16 / 9; background: var(--paper); overflow: hidden; }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  svg .l { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  svg .t { stroke-width: 0.8; }
+  svg .k { fill: var(--ink); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+  svg .p { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+  svg text:not([fill]) { fill: var(--ink); }
+  svg text { font-family: "Comic Sans MS", "Noto Sans TC", sans-serif; }
+  /* chat bubbles like a livestream / messenger */
+  .chat { position: absolute; left: 6px; bottom: 6px; width: 62%; display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
+  .chat.right { left: auto; right: 6px; align-items: flex-end; }
+  .msg { display: flex; align-items: flex-end; gap: 4px; animation: pop .35s ease-out; transition: opacity .6s; }
+  .msg .av { flex: none; width: 15px; height: 15px; border-radius: 50%; border: 1.2px solid var(--ink); background: var(--paper); font-size: 8px; display: grid; place-items: center; font-weight: 700; }
+  .msg .b { background: rgba(255, 252, 244, .93); border: 1.2px solid var(--ink); border-radius: 10px 10px 10px 2px; padding: 2px 7px; font-size: 9.5px; line-height: 1.35; }
+  .msg .b i { font-style: normal; color: #8C5A3C; font-weight: 700; margin-right: 3px; }
+  .chat.right .msg { flex-direction: row-reverse; }
+  .chat.right .msg .b { border-radius: 10px 10px 2px 10px; }
+  .msg.old { opacity: .45; }
+  @keyframes pop { from { transform: translateY(8px) scale(.9); opacity: 0; } }
+  .live { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; font-size: 9px; font-weight: 800; }
+  .live span { border: 1.2px solid var(--ink); border-radius: 4px; padding: 0 4px; background: var(--paper); }
+  .live .on { background: var(--ink); color: var(--paper); }
+  .hearts { position: absolute; right: 10px; bottom: 8px; width: 20px; height: 90px; pointer-events: none; }
+  .hearts span { position: absolute; bottom: 0; left: 4px; font-size: 12px; animation: rise 2.4s ease-out forwards; }
+  @keyframes rise { to { transform: translate(var(--dx), -85px); opacity: 0; } }
+  /* loops */
+  .steam { stroke-dasharray: 6 5; animation: steam 2.2s linear infinite; }
+  @keyframes steam { to { stroke-dashoffset: -22; } }
+  .drip { animation: drip 1s linear infinite; }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+  .pour { transform-box: fill-box; transform-origin: 85% 90%; animation: pour 4s ease-in-out infinite; }
+  @keyframes pour { 0%, 20% { transform: rotate(0); } 45%, 70% { transform: rotate(-24deg); } 95%, 100% { transform: rotate(0); } }
+  .walk { animation: walk 14s linear infinite; }
+  @keyframes walk { from { transform: translateX(-60px); } to { transform: translateX(120px); } }
+  .walk2 { animation: walk 19s linear infinite reverse; }
+  .bob { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes bob { 50% { transform: translateY(-1.5px) rotate(-1deg); } }
+  .sway { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes sway { 50% { transform: rotate(3deg); } }
+  .stir { transform-box: fill-box; transform-origin: 50% 0%; animation: stir 2.6s ease-in-out infinite; }
+  @keyframes stir { 50% { transform: rotate(-14deg) translateY(-2px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>中間店內畫面・米紙線稿三版</h1>
+  <p>上方（日月＋天數）與下方（店外）維持不動，只換中間 16:9。點單改成聊天泡泡、取消入座。線條每 0.15 秒微抖一次，模擬手繪動畫。</p>
+</header>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="w0"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
+    <filter id="w1"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
+    <filter id="w2"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
+    <clipPath id="winA"><rect x="235" y="9" width="78" height="90"/></clipPath>
+    <clipPath id="winB"><rect x="21" y="15" width="60" height="68"/></clipPath>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#1E1A16" stroke-width="0.7"/></pattern>
+    <pattern id="beans" width="6" height="5" patternUnits="userSpaceOnUse"><ellipse cx="3" cy="2.5" rx="2" ry="1.4" fill="#1E1A16"/></pattern>
+  </defs>
+</svg>
+
+<div class="row">
+
+  <!-- ========== A ========== -->
+  <div class="col">
+    <h2>A｜第一人稱・咖啡機前</h2>
+    <div class="phone">
+      <div class="ph-top"><span>☼ ─ ─ ─ ─</span><b>第 71 天</b></div>
+      <div class="stage">
+        <svg viewBox="0 0 320 180" aria-label="第一人稱看著咖啡機，雙手在畫面下方">
+          <g class="wob">
+            <!-- wall & shelf -->
+            <line class="l t" x1="0" y1="42" x2="230" y2="42"/>
+            <g class="t">
+              <rect class="p" x="18" y="22" width="9" height="20"/><rect class="p" x="31" y="26" width="9" height="16"/>
+              <path class="l" d="M46 42 v-12 h10 v12 M49 30 v-4 h4 v4"/>
+            </g>
+            <!-- window with street -->
+            <rect class="p" x="234" y="8" width="80" height="92"/>
+            <line class="l" x1="274" y1="8" x2="274" y2="100"/><line class="l t" x1="234" y1="56" x2="314" y2="56"/>
+            <path class="l t" d="M240 100 v-34 h18 v34 M262 100 v-48 h10 v48 M280 100 v-28 h28 v28"/>
+            <path class="l t" d="M284 80 h6 v6 h-6z M296 80 h6 v6 h-6z"/>
+            <g clip-path="url(#winA)"><g class="walk"><g transform="translate(250 0)">
+              <circle class="p" cx="0" cy="76" r="4"/><path class="l" d="M0 80 v12 M0 84 l-4 6 M0 84 l4 5 M0 92 l-3 8 M0 92 l3 8"/>
+            </g></g></g>
+            <g class="sway"><path class="l" d="M226 100 c-2 -14 4 -22 8 -30 M226 100 c4 -10 12 -14 16 -16 M226 100 c-6 -8 -12 -10 -16 -10"/><path class="p" d="M218 100 h18 l-3 14 h-12z"/></g>
+            <!-- grinder -->
+            <path class="p" d="M20 50 h30 l-6 28 h-18z"/><path d="M24 56 h22 l-4 20 h-14z" fill="url(#beans)"/>
+            <rect class="k" x="27" y="78" width="16" height="36" rx="3"/><rect class="p" x="22" y="114" width="26" height="6"/>
+            <circle cx="35" cy="92" r="3" fill="#F3ECDD"/>
+            <!-- cups on top -->
+            <g class="t"><path class="p" d="M82 46 h10 v10 h-10z M92 49 q5 0 5 3 t-5 3"/><path class="p" d="M100 46 h10 v10 h-10z"/><path class="p" d="M170 50 h8 v6 h-8z M180 50 h8 v6 h-8z M175 44 h8 v6 h-8z"/></g>
+            <!-- espresso machine -->
+            <rect class="p" x="70" y="56" width="140" height="58" rx="4"/>
+            <line class="l t" x1="74" y1="64" x2="206" y2="64"/>
+            <circle class="p" cx="140" cy="76" r="7"/><line class="l t" x1="140" y1="76" x2="144" y2="72"/>
+            <rect class="k" x="124" y="90" width="32" height="6" rx="1"/><text x="140" y="94.6" font-size="4.2" text-anchor="middle" fill="#F3ECDD">AFTERNOON</text>
+            <path class="l t" d="M80 108 l40 -36 M88 108 l40 -36"/>
+            <!-- groups & portafilters -->
+            <rect class="p" x="92" y="114" width="20" height="5"/><path class="l" d="M102 119 v4 M92 121 h20 M112 121 h18"/>
+            <rect class="p" x="168" y="114" width="20" height="5"/><path class="l" d="M178 119 v4 M168 121 h20"/>
+            <circle class="k drip" cx="102" cy="125" r="1"/>
+            <path class="p" d="M95 132 h14 v12 h-14z M109 135 q5 0 5 4 t-5 4"/>
+            <!-- steam wand + steam -->
+            <path class="l" d="M210 74 q8 0 8 10 v26"/>
+            <path class="l steam" d="M102 130 c-4 -8 6 -12 2 -20 s4 -10 0 -16"/>
+            <!-- counter -->
+            <line class="l" x1="0" y1="144" x2="320" y2="144"/>
+            <line class="l t" x1="0" y1="150" x2="320" y2="150"/>
+            <path class="l t" d="M40 150 l-20 30 M120 150 l-6 30 M200 150 l6 30 M280 150 l20 30"/>
+            <!-- first-person hands: left on tamper, right holding pitcher -->
+            <path class="l" d="M52 140 v-10"/><ellipse class="p" cx="52" cy="128" rx="6" ry="3"/><rect class="p" x="44" y="140" width="16" height="5" rx="1"/>
+            <path class="p" d="M30 180 l6 -22 h26 l8 22z"/><path class="l t" d="M36 164 h28"/>
+            <path class="p" d="M38 158 c-2 -8 2 -16 10 -17 c8 -1 14 4 14 10 c0 4 -2 7 -4 7z"/>
+            <path class="l t" d="M44 146 v6 M50 145 v7 M56 147 v6"/>
+            <g class="pour">
+              <path class="p" d="M222 128 h30 l-4 30 h-22z M222 128 l-10 -4"/>
+              <path class="p" d="M262 180 l2 -22 h28 l6 22z"/><path class="l t" d="M266 164 h28"/>
+              <path class="p" d="M252 150 c0 -8 8 -12 16 -10 c10 2 16 8 16 16 l-4 4 h-22 c-4 0 -6 -6 -6 -10z"/>
+              <path class="l t" d="M256 146 c3 2 4 6 3 9 M262 144 c3 2 4 6 3 10 M268 145 c3 2 4 6 3 10"/>
+            </g>
+          </g>
+        </svg>
+        <div class="chat" data-chat="a"></div>
+      </div>
+      <div class="ph-bot">店外（維持不動）</div>
+      <div class="ph-nav">◻ ◻ ◻ ◻</div>
+    </div>
+    <p>玩家就是咖啡師：正前方咖啡機在萃取、蒸氣飄，右手的拉花鋼杯會傾倒，窗外有路人走過。訂單從左下像聊天室一樣浮上來。最有「我在顧店」的沉浸感。</p>
+  </div>
+
+  <!-- ========== B ========== -->
+  <div class="col">
+    <h2>B｜第一人稱・面向客人的櫃台</h2>
+    <div class="phone">
+      <div class="ph-top"><span>☼ ─ ─ ─ ─</span><b>第 71 天</b></div>
+      <div class="stage">
+        <svg viewBox="0 0 320 180" aria-label="第一人稱站在櫃台後，面對排隊的客人和店門">
+          <g class="wob">
+            <!-- back wall, door, window -->
+            <line class="l t" x1="0" y1="96" x2="320" y2="96"/>
+            <rect class="p" x="20" y="14" width="62" height="70"/><line class="l t" x1="51" y1="14" x2="51" y2="84"/><line class="l t" x1="20" y1="48" x2="82" y2="48"/>
+            <g clip-path="url(#winB)"><g class="walk2"><g transform="translate(40 0)"><circle class="p" cx="0" cy="56" r="4"/><path class="l" d="M0 60 v12 M0 64 l-4 5 M0 64 l4 6 M0 72 l-3 9 M0 72 l3 9"/></g></g></g>
+            <rect class="p" x="236" y="10" width="44" height="86"/><circle class="k" cx="273" cy="54" r="1.4"/>
+            <path class="l t" d="M240 20 h36 M258 20 v-6"/><text x="258" y="18" font-size="5" text-anchor="middle">OPEN</text>
+            <!-- pendant lamps -->
+            <path class="l t" d="M120 0 v14 M200 0 v10"/><path class="p" d="M112 14 h16 l4 8 h-24z M192 10 h16 l4 8 h-24z"/>
+            <!-- chalk menu -->
+            <rect class="k" x="132" y="30" width="56" height="34" rx="2"/>
+            <g font-size="5"><text x="138" y="40" fill="#F3ECDD">LATTE ...... 80</text><text x="138" y="48" fill="#F3ECDD">FLAT W ..... 90</text><text x="138" y="56" fill="#F3ECDD">POUR O .... 120</text></g>
+            <!-- queue of standing customers -->
+            <g class="bob"><circle class="p" cx="104" cy="70" r="9"/><path class="l" d="M98 66 q6 -8 13 -2"/><path class="p" d="M90 112 q0 -26 14 -28 q14 2 14 28z"/></g>
+            <g class="bob" style="animation-delay:-1.2s"><circle class="p" cx="214" cy="74" r="8"/><path class="k" d="M206 72 q8 -12 16 0 q-8 -4 -16 0z"/><path class="p" d="M201 112 q0 -24 13 -26 q13 2 13 26z"/></g>
+            <g class="bob" style="animation-delay:-.6s"><circle class="p" cx="160" cy="86" r="6"/><path class="p" d="M151 112 q0 -16 9 -18 q9 2 9 18z"/></g>
+            <!-- counter top -->
+            <rect class="p" x="0" y="112" width="320" height="12"/>
+            <rect x="0" y="124" width="320" height="56" fill="url(#hatch)" opacity=".35"/>
+            <line class="l" x1="0" y1="124" x2="320" y2="124"/>
+            <!-- register, tip jar, pastry dome -->
+            <path class="p" d="M14 112 v-18 h34 v18 M18 94 l4 -8 h22 l4 8"/><rect class="k" x="22" y="98" width="18" height="6"/>
+            <path class="p" d="M262 112 v-16 h14 v16z"/><text x="269" y="106" font-size="4" text-anchor="middle">TIPS</text>
+            <path class="p" d="M282 112 q0 -22 16 -22 q16 0 16 22z"/><path class="l t" d="M288 110 h20 M290 104 h6 v6 M298 104 h6 v6"/>
+            <!-- first-person: hands on counter + cup being handed over -->
+            <path class="p" d="M64 180 l10 -24 h26 l4 24z"/><path class="l t" d="M72 162 h28"/>
+            <path class="p" d="M76 156 c-4 -8 0 -16 10 -18 h14 c6 0 8 6 4 10 l-6 8z"/><path class="l t" d="M88 140 l6 -4 M94 140 l6 -4 M100 142 l5 -3"/>
+            <path class="p" d="M244 180 l-6 -26 h-26 l-2 26z"/><path class="l t" d="M240 160 h-28"/>
+            <path class="p" d="M236 154 c4 -8 0 -16 -10 -18 h-14 c-6 0 -8 6 -4 10 l6 8z"/>
+            <path class="p" d="M196 132 h20 l-2 16 h-16z M216 136 q6 0 6 5 t-6 5"/>
+            <path class="l steam" d="M206 130 c-3 -6 5 -9 1 -15 s3 -7 0 -12"/>
+          </g>
+        </svg>
+        <div class="chat right" data-chat="b"></div>
+      </div>
+      <div class="ph-bot">店外（維持不動）</div>
+      <div class="ph-nav">◻ ◻ ◻ ◻</div>
+    </div>
+    <p>咖啡師站在櫃台後面向門口：客人站著排隊、輕輕晃動，門外有人經過，雙手把剛做好的杯子遞出去。訂單泡泡從右側冒出，像客人在跟你說話。最有「接客」感。</p>
+  </div>
+
+  <!-- ========== C ========== -->
+  <div class="col">
+    <h2>C｜直播鏡頭・對著咖啡師</h2>
+    <div class="phone">
+      <div class="ph-top"><span>☼ ─ ─ ─ ─</span><b>第 71 天</b></div>
+      <div class="stage">
+        <svg viewBox="0 0 320 180" aria-label="像手機直播一樣，鏡頭放在吧台上拍咖啡師">
+          <g class="wob">
+            <!-- back shelf -->
+            <line class="l t" x1="0" y1="44" x2="320" y2="44"/>
+            <g class="t"><path class="p" d="M20 44 v-14 h8 v14 M34 44 v-18 h10 v18 M252 44 v-12 h10 v12 M268 44 v-16 h8 v16 M282 44 v-10 h12 v10"/></g>
+            <!-- steam swirl -->
+            <path class="l steam" d="M150 92 c-10 -14 14 -20 4 -34 s20 -12 10 -28 c-6 -10 10 -14 18 -8"/>
+            <!-- barista (front view) -->
+            <g class="bob">
+              <path class="p" d="M120 150 q0 -40 40 -46 q40 6 40 46z"/>
+              <circle class="p" cx="160" cy="80" r="16"/>
+              <path class="k" d="M144 76 q2 -18 16 -18 q14 0 16 18 q-8 -8 -16 -8 q-8 0 -16 8z"/>
+              <path class="k" d="M146 64 q14 -10 28 0 l2 4 h-32z"/>
+              <path class="l t" d="M154 84 q2 -2 4 0 M163 84 q2 -2 4 0 M157 91 q3 2 6 0"/>
+              <path class="l t" d="M150 104 l10 12 l10 -12 M160 116 v34"/>
+              <g class="stir"><path class="p" d="M196 120 c10 6 8 16 -4 20 l-14 4"/><path class="p" d="M170 138 h14 l-2 10 h-10z"/></g>
+              <path class="p" d="M124 122 c-8 8 -4 18 8 20 l14 2"/>
+            </g>
+            <!-- espresso machine on the left, grinder on the right -->
+            <rect class="p" x="18" y="92" width="88" height="46" rx="3"/>
+            <path class="l t" d="M26 128 l26 -28 M32 128 l26 -28"/>
+            <rect class="k" x="70" y="118" width="26" height="5"/>
+            <path class="p" d="M30 92 v-8 h10 v8 M46 92 v-8 h10 v8"/>
+            <path class="p" d="M244 64 h32 l-6 24 h-20z"/><path d="M248 70 h24 l-4 16 h-16z" fill="url(#beans)"/>
+            <rect class="k" x="250" y="88" width="20" height="50" rx="3"/>
+            <!-- counter + small menu card + plant -->
+            <line class="l" x1="0" y1="150" x2="320" y2="150"/><line class="l t" x1="0" y1="156" x2="320" y2="156"/>
+            <path class="p" d="M206 150 l6 -26 h22 l6 26"/><text x="223" y="132" font-size="4.4" text-anchor="middle">MENU</text>
+            <path class="l t" d="M213 137 h20 M213 142 h18"/>
+            <g class="sway"><path class="l" d="M110 150 c0 -10 -6 -14 -10 -16 M110 150 c0 -8 6 -14 12 -14"/><path class="p" d="M104 150 h12 l-2 -6 h-8z"/></g>
+          </g>
+        </svg>
+        <div class="live"><span class="on">● LIVE</span><span>👀 128</span></div>
+        <div class="hearts" data-hearts></div>
+        <div class="chat" data-chat="c"></div>
+      </div>
+      <div class="ph-bot">店外（維持不動）</div>
+      <div class="ph-nav">◻ ◻ ◻ ◻</div>
+    </div>
+    <p>就是直播畫面本身：手機架在吧台上拍咖啡師，左上 LIVE 與觀看數，愛心從右下飄上去，訂單是留言。最像「直播」，但第一人稱感最弱（你是看自己）。</p>
+  </div>
+</div>
+
+<script>
+  // Boiling-line look: cycle the wobble filter like a hand-drawn animation
+  const groups = document.querySelectorAll('.wob');
+  let f = 0;
+  setInterval(() => { f = (f + 1) % 3; groups.forEach(g => g.setAttribute('filter', `url(#w${f})`)); }, 150);
+  groups.forEach(g => g.setAttribute('filter', 'url(#w0)'));
+
+  const orders = [
+    ['小', '拿鐵一杯，要鬱金香 🌷'], ['阿', '燕麥拿鐵少冰～'], ['M', '今天有可頌嗎？'],
+    ['林', '手沖耶加雪菲 ×2'], ['貓', '店長今天也好帥'], ['Q', '美式外帶，謝謝！'],
+    ['豆', '摩卡壺拿鐵 ☕'], ['小', '拉花可以畫小熊嗎']
+  ];
+  document.querySelectorAll('[data-chat]').forEach((box, idx) => {
+    let i = idx * 3;
+    const push = () => {
+      const [a, t] = orders[i++ % orders.length];
+      const m = document.createElement('div');
+      m.className = 'msg';
+      m.innerHTML = `<span class="av">${a}</span><span class="b">${t.includes('杯') || t.includes('×') || t.includes('拿鐵') || t.includes('美式') ? '<i>點單</i>' : ''}${t}</span>`;
+      box.appendChild(m);
+      const all = box.querySelectorAll('.msg');
+      all.forEach((x, k) => x.classList.toggle('old', k < all.length - 1));
+      if (all.length > 2) all[0].remove();
+    };
+    push(); setTimeout(() => setInterval(push, 2600), idx * 700);
+  });
+
+  const hb = document.querySelector('[data-hearts]');
+  setInterval(() => {
+    const h = document.createElement('span');
+    h.textContent = ['♥', '♡', '☕'][Math.floor(Math.random() * 3)];
+    h.style.setProperty('--dx', (Math.random() * 16 - 8) + 'px');
+    hb.appendChild(h); setTimeout(() => h.remove(), 2400);
+  }, 700);
+</script>
+</body>
+</html>

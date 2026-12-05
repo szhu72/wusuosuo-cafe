@@ -1369,7 +1369,7 @@
     .sky-in { width: min(100cqw, (100cqh - 28px) * 5); }
     .sky-day { flex: none; background: none; border: 0; padding: 0 8px; cursor: pointer; font-size: 18px; line-height: 26px; font-weight: 900; letter-spacing: 1px; color: #3E2516; white-space: nowrap; }
     .sky-day:hover { color: #8C5A3C; }
-    #wallBar[data-phase="night"] .sky-day { color: #4A3F5C; }
+    #wallBar[data-phase="night"] .sky-day { color: #F3ECDD; }
     .sky-mode { position: absolute; right: -4px; bottom: 0; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #3E2516; background: #FFFBF2; font-size: 12px; cursor: pointer; display: grid; place-items: center; padding: 0; opacity: 0.55; }
     body.ff-on .sky-mode { opacity: 1; background: #FFD24C; }
     .sky-mode .sil { width: 14px; height: 14px; }
@@ -1409,6 +1409,70 @@
     .book-sheet [data-close-sheet] .sil { transform: rotate(90deg); }
     @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .book-sheet { animation: none; } }
+    /* ===== Middle panel: rice-paper line-art scenes (three switchable views) ===== */
+    .film { background: #F3ECDD; }
+    #cafeCanvas { visibility: hidden; }
+    .film .zone-pills, .film .stage-quick-dock { display: none; }
+    .line-stage { position: absolute; inset: 0; background: #F3ECDD; overflow: hidden; touch-action: pan-y; }
+    .line-stage.night { background: #DCD2BF; }
+    .ls-scene { position: absolute; inset: 0; display: none; }
+    .ls-scene svg { width: 100%; height: 100%; display: block; }
+    .line-stage[data-view="a"] [data-scene="a"], .line-stage[data-view="b"] [data-scene="b"], .line-stage[data-view="c"] [data-scene="c"] { display: block; }
+    .ls-scene .ls-l { fill: none; stroke: #1E1A16; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .ls-scene .ls-t { stroke-width: 0.8; }
+    .ls-scene .ls-k { fill: #1E1A16; stroke: #1E1A16; stroke-width: 1.4; stroke-linejoin: round; }
+    .ls-scene .ls-p { fill: #F3ECDD; stroke: #1E1A16; stroke-width: 1.4; stroke-linejoin: round; }
+    .line-stage.night .ls-scene .ls-p { fill: #DCD2BF; }
+    .ls-scene text { font-family: "Comic Sans MS", sans-serif; }
+    .ls-scene text:not([fill]) { fill: #1E1A16; }
+    .ls-q { opacity: 0; transition: opacity .5s; }
+    .line-stage.has-order .ls-q { opacity: 1; }
+    .ls-steam { stroke-dasharray: 6 5; animation: ls-steam 2.2s linear infinite; }
+    @keyframes ls-steam { to { stroke-dashoffset: -22; } }
+    .ls-drip { animation: ls-drip 1s linear infinite; }
+    @keyframes ls-drip { 0% { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+    .ls-pour { transform-box: fill-box; transform-origin: 85% 90%; animation: ls-pour 4s ease-in-out infinite; }
+    @keyframes ls-pour { 0%, 20% { transform: rotate(0); } 45%, 70% { transform: rotate(-24deg); } 95%, 100% { transform: rotate(0); } }
+    .ls-walk { animation: ls-walk 14s linear infinite; }
+    .ls-walk2 { animation: ls-walk 19s linear infinite reverse; }
+    @keyframes ls-walk { from { transform: translateX(-60px); } to { transform: translateX(120px); } }
+    .ls-bob { animation: ls-bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes ls-bob { 50% { transform: translateY(-1.5px) rotate(-1deg); } }
+    .ls-sway { animation: ls-sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes ls-sway { 50% { transform: rotate(3deg); } }
+    .ls-stir { transform-box: fill-box; transform-origin: 50% 0%; animation: ls-stir 2.6s ease-in-out infinite; }
+    @keyframes ls-stir { 50% { transform: rotate(-14deg) translateY(-2px); } }
+    body.ff-on .ls-scene * { animation-duration: .6s !important; }
+    body.ff-on .ls-walk, body.ff-on .ls-walk2 { animation-duration: 4s !important; }
+    /* view switcher */
+    .ls-views { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 2px; border: 1.2px solid #1E1A16; border-radius: 999px; background: rgba(243, 236, 221, .9); z-index: 3; }
+    .ls-views button { border: 0; background: none; font-family: inherit; font-size: 9px; font-weight: 800; line-height: 1; min-height: 0; box-shadow: none; padding: 3px 7px; border-radius: 999px; color: #1E1A16; cursor: pointer; }
+    .ls-views button[aria-selected="true"] { background: #1E1A16; color: #F3ECDD; }
+    /* live overlay (view C only) */
+    .ls-live { position: absolute; top: 26px; left: 6px; display: none; gap: 4px; font-size: 8.5px; font-weight: 800; z-index: 2; }
+    .line-stage[data-view="c"] .ls-live { display: flex; }
+    .ls-live span { border: 1.2px solid #1E1A16; border-radius: 4px; padding: 0 4px; background: #F3ECDD; color: #1E1A16; }
+    .ls-live .on { background: #1E1A16; color: #F3ECDD; }
+    .ls-hearts { position: absolute; right: 10px; bottom: 6px; width: 20px; height: 90px; pointer-events: none; z-index: 2; }
+    .ls-hearts span { position: absolute; bottom: 0; left: 4px; font-size: 12px; color: #C85A53; animation: ls-rise 2.4s ease-out forwards; }
+    @keyframes ls-rise { to { transform: translate(var(--dx), -85px); opacity: 0; } }
+    /* chat bubbles: orders and shop events, like a livestream chat */
+    .ls-chat { position: absolute; left: 6px; bottom: 6px; width: 64%; display: flex; flex-direction: column; gap: 3px; z-index: 2; pointer-events: none; }
+    .line-stage[data-view="b"] .ls-chat { left: auto; right: 6px; align-items: flex-end; top: 24px; bottom: auto; }
+    .ls-msg { display: flex; align-items: flex-end; gap: 4px; animation: ls-pop .35s ease-out; transition: opacity .6s; max-width: 100%; }
+    .ls-msg .av { flex: none; width: 15px; height: 15px; border-radius: 50%; border: 1.2px solid #1E1A16; background: #F3ECDD; font-size: 8px; font-weight: 800; display: grid; place-items: center; color: #1E1A16; }
+    .ls-msg .b { background: rgba(255, 252, 244, .94); border: 1.2px solid #1E1A16; border-radius: 10px 10px 10px 2px; padding: 2px 7px; font-size: 9.5px; line-height: 1.35; color: #1E1A16; }
+    .ls-msg .b i { font-style: normal; color: #8C5A3C; font-weight: 800; margin-right: 3px; }
+    .ls-msg .b .sil { width: 10px; height: 10px; display: inline-block; vertical-align: -1px; }
+    .ls-msg.order { pointer-events: auto; cursor: pointer; }
+    .ls-msg.order .b { background: #FFF1C9; box-shadow: 0 2px 0 #1E1A16; }
+    .ls-msg.order.done .b { background: rgba(255, 252, 244, .94); box-shadow: none; text-decoration: line-through; }
+    .ls-msg.sys .b { background: rgba(30, 26, 22, .82); color: #F3ECDD; border-color: #1E1A16; }
+    .line-stage[data-view="b"] .ls-msg { flex-direction: row-reverse; }
+    .line-stage[data-view="b"] .ls-msg .b { border-radius: 10px 10px 2px 10px; }
+    .ls-msg.old { opacity: .45; }
+    @keyframes ls-pop { from { transform: translateY(8px) scale(.9); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .line-stage * { animation: none !important; } }
     .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
   </style>
 </head>
@@ -1492,7 +1556,141 @@
       </div>
       </div>
 
-      <div class="film"><canvas id="cafeCanvas"></canvas><div class="ff-film" title="貓店長代班中（×4 快轉）">⏩ ×4</div><div class="day-prog"><div id="hudProg"></div></div></div>
+      <div class="film"><canvas id="cafeCanvas"></canvas><div class="line-stage" id="lineStage" data-view="a">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="ls-w0"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
+    <filter id="ls-w1"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
+    <filter id="ls-w2"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
+    <clipPath id="ls-winA"><rect x="235" y="9" width="78" height="90"/></clipPath>
+    <clipPath id="ls-winB"><rect x="21" y="15" width="60" height="68"/></clipPath>
+    <pattern id="ls-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#1E1A16" stroke-width="0.7"/></pattern>
+    <pattern id="ls-beans" width="6" height="5" patternUnits="userSpaceOnUse"><ellipse cx="3" cy="2.5" rx="2" ry="1.4" fill="#1E1A16"/></pattern>
+  </defs></svg>
+<div class="ls-scene" data-scene="a"><svg viewBox="0 0 320 180" aria-label="第一人稱看著咖啡機，雙手在畫面下方">
+          <g class="ls-wob">
+            <!-- wall & shelf -->
+            <line class="ls-l ls-t" x1="0" y1="42" x2="230" y2="42"/>
+            <g class="ls-t">
+              <rect class="ls-p" x="18" y="22" width="9" height="20"/><rect class="ls-p" x="31" y="26" width="9" height="16"/>
+              <path class="ls-l" d="M46 42 v-12 h10 v12 M49 30 v-4 h4 v4"/>
+            </g>
+            <!-- window with street -->
+            <rect class="ls-p" x="234" y="8" width="80" height="92"/>
+            <line class="ls-l" x1="274" y1="8" x2="274" y2="100"/><line class="ls-l ls-t" x1="234" y1="56" x2="314" y2="56"/>
+            <path class="ls-l ls-t" d="M240 100 v-34 h18 v34 M262 100 v-48 h10 v48 M280 100 v-28 h28 v28"/>
+            <path class="ls-l ls-t" d="M284 80 h6 v6 h-6z M296 80 h6 v6 h-6z"/>
+            <g clip-path="url(#ls-winA)"><g class="ls-walk"><g transform="translate(250 0)">
+              <circle class="ls-p" cx="0" cy="76" r="4"/><path class="ls-l" d="M0 80 v12 M0 84 l-4 6 M0 84 l4 5 M0 92 l-3 8 M0 92 l3 8"/>
+            </g></g></g>
+            <g class="ls-sway"><path class="ls-l" d="M226 100 c-2 -14 4 -22 8 -30 M226 100 c4 -10 12 -14 16 -16 M226 100 c-6 -8 -12 -10 -16 -10"/><path class="ls-p" d="M218 100 h18 l-3 14 h-12z"/></g>
+            <!-- grinder -->
+            <path class="ls-p" d="M20 50 h30 l-6 28 h-18z"/><path d="M24 56 h22 l-4 20 h-14z" fill="url(#ls-beans)"/>
+            <rect class="ls-k" x="27" y="78" width="16" height="36" rx="3"/><rect class="ls-p" x="22" y="114" width="26" height="6"/>
+            <circle cx="35" cy="92" r="3" fill="#F3ECDD"/>
+            <!-- cups on top -->
+            <g class="ls-t"><path class="ls-p" d="M82 46 h10 v10 h-10z M92 49 q5 0 5 3 t-5 3"/><path class="ls-p" d="M100 46 h10 v10 h-10z"/><path class="ls-p" d="M170 50 h8 v6 h-8z M180 50 h8 v6 h-8z M175 44 h8 v6 h-8z"/></g>
+            <!-- espresso machine -->
+            <rect class="ls-p" x="70" y="56" width="140" height="58" rx="4"/>
+            <line class="ls-l ls-t" x1="74" y1="64" x2="206" y2="64"/>
+            <circle class="ls-p" cx="140" cy="76" r="7"/><line class="ls-l ls-t" x1="140" y1="76" x2="144" y2="72"/>
+            <rect class="ls-k" x="124" y="90" width="32" height="6" rx="1"/><text x="140" y="94.6" font-size="4.2" text-anchor="middle" fill="#F3ECDD">AFTERNOON</text>
+            <path class="ls-l ls-t" d="M80 108 l40 -36 M88 108 l40 -36"/>
+            <!-- groups & portafilters -->
+            <rect class="ls-p" x="92" y="114" width="20" height="5"/><path class="ls-l" d="M102 119 v4 M92 121 h20 M112 121 h18"/>
+            <rect class="ls-p" x="168" y="114" width="20" height="5"/><path class="ls-l" d="M178 119 v4 M168 121 h20"/>
+            <circle class="ls-k ls-drip" cx="102" cy="125" r="1"/>
+            <path class="ls-p" d="M95 132 h14 v12 h-14z M109 135 q5 0 5 4 t-5 4"/>
+            <!-- steam wand + steam -->
+            <path class="ls-l" d="M210 74 q8 0 8 10 v26"/>
+            <path class="ls-l ls-steam" d="M102 130 c-4 -8 6 -12 2 -20 s4 -10 0 -16"/>
+            <!-- counter -->
+            <line class="ls-l" x1="0" y1="144" x2="320" y2="144"/>
+            <line class="ls-l ls-t" x1="0" y1="150" x2="320" y2="150"/>
+            <path class="ls-l ls-t" d="M40 150 l-20 30 M120 150 l-6 30 M200 150 l6 30 M280 150 l20 30"/>
+            <!-- first-person hands: left on tamper, right holding pitcher -->
+            <path class="ls-l" d="M52 140 v-10"/><ellipse class="ls-p" cx="52" cy="128" rx="6" ry="3"/><rect class="ls-p" x="44" y="140" width="16" height="5" rx="1"/>
+            <path class="ls-p" d="M30 180 l6 -22 h26 l8 22z"/><path class="ls-l ls-t" d="M36 164 h28"/>
+            <path class="ls-p" d="M38 158 c-2 -8 2 -16 10 -17 c8 -1 14 4 14 10 c0 4 -2 7 -4 7z"/>
+            <path class="ls-l ls-t" d="M44 146 v6 M50 145 v7 M56 147 v6"/>
+            <g class="ls-pour">
+              <path class="ls-p" d="M222 128 h30 l-4 30 h-22z M222 128 l-10 -4"/>
+              <path class="ls-p" d="M262 180 l2 -22 h28 l6 22z"/><path class="ls-l ls-t" d="M266 164 h28"/>
+              <path class="ls-p" d="M252 150 c0 -8 8 -12 16 -10 c10 2 16 8 16 16 l-4 4 h-22 c-4 0 -6 -6 -6 -10z"/>
+              <path class="ls-l ls-t" d="M256 146 c3 2 4 6 3 9 M262 144 c3 2 4 6 3 10 M268 145 c3 2 4 6 3 10"/>
+            </g>
+          </g>
+        </svg></div>
+<div class="ls-scene" data-scene="b"><svg viewBox="0 0 320 180" aria-label="第一人稱站在櫃台後，面對排隊的客人和店門">
+          <g class="ls-wob">
+            <!-- back wall, door, window -->
+            <line class="ls-l ls-t" x1="0" y1="96" x2="320" y2="96"/>
+            <rect class="ls-p" x="20" y="14" width="62" height="70"/><line class="ls-l ls-t" x1="51" y1="14" x2="51" y2="84"/><line class="ls-l ls-t" x1="20" y1="48" x2="82" y2="48"/>
+            <g clip-path="url(#ls-winB)"><g class="ls-walk2"><g transform="translate(40 0)"><circle class="ls-p" cx="0" cy="56" r="4"/><path class="ls-l" d="M0 60 v12 M0 64 l-4 5 M0 64 l4 6 M0 72 l-3 9 M0 72 l3 9"/></g></g></g>
+            <rect class="ls-p" x="236" y="10" width="44" height="86"/><circle class="ls-k" cx="273" cy="54" r="1.4"/>
+            <path class="ls-l ls-t" d="M240 20 h36 M258 20 v-6"/><text x="258" y="18" font-size="5" text-anchor="middle">OPEN</text>
+            <!-- pendant lamps -->
+            <path class="ls-l ls-t" d="M120 0 v14 M200 0 v10"/><path class="ls-p" d="M112 14 h16 l4 8 h-24z M192 10 h16 l4 8 h-24z"/>
+            <!-- chalk menu -->
+            <rect class="ls-k" x="132" y="30" width="56" height="34" rx="2"/>
+            <g font-size="5"><text x="138" y="40" fill="#F3ECDD">LATTE ...... 80</text><text x="138" y="48" fill="#F3ECDD">FLAT W ..... 90</text><text x="138" y="56" fill="#F3ECDD">POUR O .... 120</text></g>
+            <!-- queue of standing customers -->
+            <g class="ls-bob ls-q"><circle class="ls-p" cx="104" cy="70" r="9"/><path class="ls-l" d="M98 66 q6 -8 13 -2"/><path class="ls-p" d="M90 112 q0 -26 14 -28 q14 2 14 28z"/></g>
+            <g class="ls-bob ls-q" style="animation-delay:-1.2s"><circle class="ls-p" cx="214" cy="74" r="8"/><path class="ls-k" d="M206 72 q8 -12 16 0 q-8 -4 -16 0z"/><path class="ls-p" d="M201 112 q0 -24 13 -26 q13 2 13 26z"/></g>
+            <g class="ls-bob ls-q ls-q1" style="animation-delay:-.6s"><circle class="ls-p" cx="160" cy="86" r="6"/><path class="ls-p" d="M151 112 q0 -16 9 -18 q9 2 9 18z"/></g>
+            <!-- counter top -->
+            <rect class="ls-p" x="0" y="112" width="320" height="12"/>
+            <rect x="0" y="124" width="320" height="56" fill="url(#ls-hatch)" opacity=".35"/>
+            <line class="ls-l" x1="0" y1="124" x2="320" y2="124"/>
+            <!-- register, tip jar, pastry dome -->
+            <path class="ls-p" d="M14 112 v-18 h34 v18 M18 94 l4 -8 h22 l4 8"/><rect class="ls-k" x="22" y="98" width="18" height="6"/>
+            <path class="ls-p" d="M262 112 v-16 h14 v16z"/><text x="269" y="106" font-size="4" text-anchor="middle">TIPS</text>
+            <path class="ls-p" d="M282 112 q0 -22 16 -22 q16 0 16 22z"/><path class="ls-l ls-t" d="M288 110 h20 M290 104 h6 v6 M298 104 h6 v6"/>
+            <!-- first-person: hands on counter + cup being handed over -->
+            <path class="ls-p" d="M64 180 l10 -24 h26 l4 24z"/><path class="ls-l ls-t" d="M72 162 h28"/>
+            <path class="ls-p" d="M76 156 c-4 -8 0 -16 10 -18 h14 c6 0 8 6 4 10 l-6 8z"/><path class="ls-l ls-t" d="M88 140 l6 -4 M94 140 l6 -4 M100 142 l5 -3"/>
+            <path class="ls-p" d="M244 180 l-6 -26 h-26 l-2 26z"/><path class="ls-l ls-t" d="M240 160 h-28"/>
+            <path class="ls-p" d="M236 154 c4 -8 0 -16 -10 -18 h-14 c-6 0 -8 6 -4 10 l6 8z"/>
+            <path class="ls-p" d="M196 132 h20 l-2 16 h-16z M216 136 q6 0 6 5 t-6 5"/>
+            <path class="ls-l ls-steam" d="M206 130 c-3 -6 5 -9 1 -15 s3 -7 0 -12"/>
+          </g>
+        </svg></div>
+<div class="ls-scene" data-scene="c"><svg viewBox="0 0 320 180" aria-label="像手機直播一樣，鏡頭放在吧台上拍咖啡師">
+          <g class="ls-wob">
+            <!-- back shelf -->
+            <line class="ls-l ls-t" x1="0" y1="44" x2="320" y2="44"/>
+            <g class="ls-t"><path class="ls-p" d="M20 44 v-14 h8 v14 M34 44 v-18 h10 v18 M252 44 v-12 h10 v12 M268 44 v-16 h8 v16 M282 44 v-10 h12 v10"/></g>
+            <!-- steam swirl -->
+            <path class="ls-l ls-steam" d="M150 92 c-10 -14 14 -20 4 -34 s20 -12 10 -28 c-6 -10 10 -14 18 -8"/>
+            <!-- barista (front view) -->
+            <g class="ls-bob">
+              <path class="ls-p" d="M120 150 q0 -40 40 -46 q40 6 40 46z"/>
+              <circle class="ls-p" cx="160" cy="80" r="16"/>
+              <path class="ls-k" d="M144 76 q2 -18 16 -18 q14 0 16 18 q-8 -8 -16 -8 q-8 0 -16 8z"/>
+              <path class="ls-k" d="M146 64 q14 -10 28 0 l2 4 h-32z"/>
+              <path class="ls-l ls-t" d="M154 84 q2 -2 4 0 M163 84 q2 -2 4 0 M157 91 q3 2 6 0"/>
+              <path class="ls-l ls-t" d="M150 104 l10 12 l10 -12 M160 116 v34"/>
+              <g class="ls-stir"><path class="ls-p" d="M196 120 c10 6 8 16 -4 20 l-14 4"/><path class="ls-p" d="M170 138 h14 l-2 10 h-10z"/></g>
+              <path class="ls-p" d="M124 122 c-8 8 -4 18 8 20 l14 2"/>
+            </g>
+            <!-- espresso machine on the left, grinder on the right -->
+            <rect class="ls-p" x="18" y="92" width="88" height="46" rx="3"/>
+            <path class="ls-l ls-t" d="M26 128 l26 -28 M32 128 l26 -28"/>
+            <rect class="ls-k" x="70" y="118" width="26" height="5"/>
+            <path class="ls-p" d="M30 92 v-8 h10 v8 M46 92 v-8 h10 v8"/>
+            <path class="ls-p" d="M244 64 h32 l-6 24 h-20z"/><path d="M248 70 h24 l-4 16 h-16z" fill="url(#ls-beans)"/>
+            <rect class="ls-k" x="250" y="88" width="20" height="50" rx="3"/>
+            <!-- counter + small menu card + plant -->
+            <line class="ls-l" x1="0" y1="150" x2="320" y2="150"/><line class="ls-l ls-t" x1="0" y1="156" x2="320" y2="156"/>
+            <path class="ls-p" d="M206 150 l6 -26 h22 l6 26"/><text x="223" y="132" font-size="4.4" text-anchor="middle">MENU</text>
+            <path class="ls-l ls-t" d="M213 137 h20 M213 142 h18"/>
+            <g class="ls-sway"><path class="ls-l" d="M110 150 c0 -10 -6 -14 -10 -16 M110 150 c0 -8 6 -14 12 -14"/><path class="ls-p" d="M104 150 h12 l-2 -6 h-8z"/></g>
+          </g>
+        </svg></div>
+<div class="ls-live"><span class="on">● LIVE</span><span id="lsViewers">👀 0</span></div>
+<div class="ls-hearts" id="lsHearts" aria-hidden="true"></div>
+<div class="ls-chat" id="lsChat" aria-live="polite"></div>
+<div class="ls-views" role="tablist" aria-label="切換店內視角"><button role="tab" data-view="a" title="咖啡機前（第一人稱）" aria-label="咖啡機前（第一人稱）">機前</button><button role="tab" data-view="b" title="面向客人的櫃台" aria-label="面向客人的櫃台">櫃台</button><button role="tab" data-view="c" title="直播鏡頭" aria-label="直播鏡頭">直播</button></div>
+</div><div class="ff-film" title="貓店長代班中（×4 快轉）">⏩ ×4</div><div class="day-prog"><div id="hudProg"></div></div></div>
 
       <div class="film-bar bottom">
       <!-- Active Order Floating Card -->
@@ -3371,6 +3569,7 @@
                   artWant: c.artWant,
                   since: Date.now()
                 };
+                lineStage.order(state.activeOrder);
                 updateHUD();
               }
             } else if (c.state === 'walking_seat') {
@@ -3701,6 +3900,93 @@
         octx.setTransform(1, 0, 0, 1, 0, 0);
       }
 
+
+      // =========================================================
+      // Line-art middle panel: three views, chat-style orders
+      // =========================================================
+      const lineStage = (() => {
+        const el = document.getElementById('lineStage');
+        const chat = document.getElementById('lsChat');
+        const hearts = document.getElementById('lsHearts');
+        const viewers = document.getElementById('lsViewers');
+        const VIEWS = ['a', 'b', 'c'];
+        const setView = v => {
+          el.dataset.view = v;
+          state.view = v;
+          el.querySelectorAll('.ls-views button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+        };
+        el.querySelectorAll('.ls-views button').forEach(b => b.addEventListener('click', () => { SFX.click(); setView(b.dataset.view); saveState(); }));
+        // swipe left / right to change view
+        let sx = null;
+        el.addEventListener('pointerdown', e => { sx = e.clientX; });
+        el.addEventListener('pointerup', e => {
+          if (sx === null) return;
+          const dx = e.clientX - sx; sx = null;
+          if (Math.abs(dx) < 40) return;
+          const i = VIEWS.indexOf(el.dataset.view);
+          setView(VIEWS[(i + (dx < 0 ? 1 : 2)) % 3]);
+          saveState();
+        });
+        setView(VIEWS.includes(state.view) ? state.view : 'a');
+
+        // boiling-line look: cycle three wobble filters like hand-drawn frames
+        const wob = el.querySelectorAll('.ls-wob');
+        let f = 0;
+        setInterval(() => {
+          if (document.hidden) return;
+          f = (f + 1) % 3;
+          wob.forEach(g => g.setAttribute('filter', `url(#ls-w${f})`));
+        }, 150);
+
+        function push(node) {
+          chat.appendChild(node);
+          const all = chat.querySelectorAll('.ls-msg');
+          all.forEach((x, k) => x.classList.toggle('old', k < all.length - 2));
+          // the open order stays on screen until it's served
+          if (all.length > 3) [...all].find(x => x !== orderNode).remove();
+        }
+        function msg(text, cls = 'sys', av = '') {
+          const m = document.createElement('div');
+          m.className = 'ls-msg ' + cls;
+          m.innerHTML = `${av ? `<span class="av">${escHtml(av)}</span>` : ''}<span class="b">${silify(text)}</span>`;
+          push(m);
+          return m;
+        }
+        function heart(n = 1) {
+          for (let i = 0; i < n; i++) setTimeout(() => {
+            const h = document.createElement('span');
+            h.textContent = ['♥', '♡', '☕'][i % 3];
+            h.style.setProperty('--dx', (Math.random() * 16 - 8) + 'px');
+            hearts.appendChild(h);
+            setTimeout(() => h.remove(), 2400);
+          }, i * 220);
+        }
+        let orderNode = null;
+        function order(o) {
+          const want = o.artWant ? `・拉花 ${escHtml(o.artWant.label)}` : '';
+          orderNode = msg(`<i>點單</i>${escHtml(o.recipe.name)}${want}`, 'order', o.customerName.slice(0, 1));
+          orderNode.title = '點一下開始沖泡';
+          orderNode.addEventListener('click', () => {
+            if (state.activeOrder && !brewing) { SFX.click(); openBrewModal(state.activeOrder); }
+          });
+        }
+        // canvas floating texts (sales, cat tips, walk-outs) show up in the chat instead
+        const rawPush = floatingRewards.push.bind(floatingRewards);
+        floatingRewards.push = (...items) => {
+          // the cat's patrol tips are frequent: just a heart, not a chat line
+          items.forEach(r => { if (r.text.startsWith('🐾')) { heart(1); return; } msg(r.text); if (/\+🪙/.test(r.text)) heart(3); });
+          return rawPush(...items);
+        };
+        // keep scene state in step with the game: someone at the counter, day/night, viewers
+        setInterval(() => {
+          el.classList.toggle('has-order', !!state.activeOrder);
+          if (!state.activeOrder && orderNode) { orderNode.classList.add('done'); orderNode = null; }
+          el.classList.toggle('night', !isOpen());
+          viewers.textContent = `👀 ${12 + state.served * 9 + (Date.now() / 7000 | 0) % 5}`;
+        }, 500);
+        return { order, msg, heart, setView };
+      })();
+
       let rafId = null;
       let lastSpawnCheck = 0;
       let lastDraw = 0;
@@ -3787,7 +4073,7 @@
         stockAlerted = false;
         const { earned } = applySale(o.recipe);
         const waiting = customers.find(c => c.state === 'waiting');
-        if (waiting) waiting.state = 'walking_seat';
+        if (waiting) waiting.state = 'leaving';
         state.activeOrder = null;
         floatingRewards.push({ x: 460, y: 210, text: `🐱 代客出杯 +🪙${earned}`, alpha: 1 });
         SFX.coin();
@@ -4630,7 +4916,7 @@
         if (orderObj) {
           // Move waiting customer to seated; a free practice cup doesn't count as a customer
           const waiting = customers.find(c => c.state === 'waiting');
-          if (waiting) waiting.state = 'walking_seat';
+          if (waiting) waiting.state = 'leaving';
           state.activeOrder = null;
           finishTurn();
         } else {
