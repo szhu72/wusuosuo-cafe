@@ -1373,6 +1373,42 @@
     .sky-mode { position: absolute; right: -4px; bottom: 0; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #3E2516; background: #FFFBF2; font-size: 12px; cursor: pointer; display: grid; place-items: center; padding: 0; opacity: 0.55; }
     body.ff-on .sky-mode { opacity: 1; background: #FFD24C; }
     .sky-mode .sil { width: 14px; height: 14px; }
+    /* Shop tiles: a cups-left meter instead of stock and shelf-life text */
+    .tile-meter { display: block; width: 80%; height: 5px; border-radius: 3px; background: rgba(110, 71, 43, 0.12); overflow: hidden; margin: 2px 0; }
+    .tile-meter i { display: block; height: 100%; background: #6D8B58; border-radius: 3px; }
+    .tile-meter.low i { background: #C85A53; }
+    .shop-tile.expiring .tile-main { border-color: #C85A53; }
+    .tile-warn { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%; background: #C85A53; color: #fff; display: grid; place-items: center; pointer-events: none; }
+    .tile-warn .sil { width: 12px; height: 12px; }
+    /* Latte: round icon buttons for shapes and colours */
+    .swatch-btn.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
+    .swatch-btn.round .sil { width: 18px; height: 18px; }
+    .swatch-btn.round .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #3E2516; }
+    /* Cat page: a nest scene with three round actions */
+    .cat-nest { position: relative; background: #FFF5DC; border: 2px solid #3E2516; border-radius: 16px; padding: 14px 14px 10px; display: flex; flex-direction: column; align-items: center; }
+    .nest-lv { position: absolute; left: 10px; top: 10px; }
+    .nest-tip { position: absolute; right: 10px; top: 10px; }
+    .nest-cat { width: 72px; height: 72px; color: #2B1B12; position: relative; z-index: 1; margin-top: 8px; animation: nestBreath 3s ease-in-out infinite; }
+    .nest-cat .sil { width: 72px; height: 72px; }
+    .nest-bed { width: 120px; height: 22px; margin-top: -14px; border-radius: 50%; background: #D49A68; border: 2px solid #3E2516; }
+    .nest-name { font-size: 14px; font-weight: 900; margin: 6px 0 2px; }
+    .cat-nest .stat-bar { width: 100%; }
+    .nest-actions { display: flex; justify-content: center; gap: 18px; margin-top: 12px; }
+    .nest-btn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #3E2516; background: #F6DDA6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; padding: 0; color: #3E2516; box-shadow: 0 3px 0 rgba(62, 37, 22, 0.25); }
+    .nest-btn.sage { background: #CFE0BE; }
+    .nest-btn:active { transform: translateY(2px); box-shadow: none; }
+    .nest-btn:disabled, .nest-btn.done { opacity: 0.45; }
+    .nest-btn:disabled { cursor: not-allowed; }
+    .nest-btn > .sil { width: 22px; height: 22px; }
+    .nest-btn small { display: inline-flex; align-items: center; font-size: 10px; font-weight: 800; min-height: 12px; }
+    @keyframes nestBreath { 50% { transform: scale(1.04, 0.97); } }
+    @media (prefers-reduced-motion: reduce) { .nest-cat { animation: none; } }
+    /* Book: icon-only cards; the detail is a sheet that slides up over the grid */
+    .book-card .book-name { display: none; }
+    .book-sheet { position: sticky; bottom: 0; z-index: 3; background: #FFFBF2 !important; backdrop-filter: none; margin-top: 8px; box-shadow: 0 -6px 16px -6px rgba(62, 37, 22, 0.35); animation: sheetUp 0.22s ease-out; }
+    .book-sheet [data-close-sheet] .sil { transform: rotate(90deg); }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .book-sheet { animation: none; } }
     .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
   </style>
 </head>
@@ -3964,15 +4000,19 @@
         function itemTile(key, opts) {
           const m = ITEMS_META[key];
           const stock = state.stock[key] || 0;
+          // Stock as cups it can make; the bar is full at 40 cups
+          const cups = Math.floor(stock / m.perCup);
+          const soon = SHELF[key] ? expiringToday(key) : 0;
+          const info = `${m.name}：庫存 ${stock}${m.unit}（約 ${cups} 杯）${SHELF[key] ? (soon ? `，今晚到期 ${soon}${m.unit}` : `，保存 ${SHELF[key]} 天`) : ''}`;
           return `
-            <div class="shop-tile ${opts.on ? 'on' : ''}">
-              <button class="tile-main" ${opts.attrs} title="${m.name}：庫存 ${stock}${m.unit}" aria-label="${opts.aria}${m.name}，庫存 ${stock}${m.unit}">
+            <div class="shop-tile ${opts.on ? 'on' : ''} ${soon ? 'expiring' : ''}">
+              <button class="tile-main" ${opts.attrs} title="${info}" aria-label="${opts.aria}${info}">
                 <span class="tile-ico" style="${m.tint ? `color:${m.tint}` : ''}">${ico(m.ico)}</span>
                 <span class="tile-name">${m.short}</span>
-                <span class="tile-stock">${stock}${m.unit}</span>
+                <span class="tile-meter ${cups < 5 ? 'low' : ''}"><i style="width:${Math.min(100, cups / 40 * 100)}%"></i></span>
                 <span class="tile-price">${opts.price}</span>
-                ${SHELF[key] ? (() => { const soon = expiringToday(key); return `<span class="tile-exp icon-row ${soon ? 'warn' : ''}" title="${soon ? `今晚到期 ${soon}${m.unit}` : `保存 ${SHELF[key]} 天`}">${soon ? `${ico('warn', 'xs')}${soon}${m.unit}` : `${SHELF[key]}天`}</span>`; })() : ''}
               </button>
+              ${soon ? `<span class="tile-warn" aria-hidden="true">${ico('warn', 'xs')}</span>` : ''}
               ${opts.badge || ''}
             </div>`;
         }
@@ -4615,27 +4655,27 @@
         container.innerHTML = silify(`
           <div class="paper-card row-between">
             <div style="display:flex;gap:6px;">
-              <button class="swatch-btn active" id="tabPreset">經典拉花</button>
-              <button class="swatch-btn" id="tabCustom">自由自創</button>
+              <button class="swatch-btn active" id="tabPreset">經典</button>
+              <button class="swatch-btn" id="tabCustom">自創</button>
             </div>
-            <span class="tag">${isStandalone ? '創作模式' : options.wantLabel ? `指定：${options.wantLabel}` : '出杯拉花'}</span>
+            ${isStandalone ? '' : `<span class="tag">${options.wantLabel ? `指定：${options.wantLabel}` : '出杯拉花'}</span>`}
           </div>
 
           <div class="latte-stage paper-card">
             <div class="palette-row" id="presetBar">
-              <button class="swatch-btn active" data-shape="heart">❤️ 愛心</button>
-              <button class="swatch-btn" data-shape="tulip">🌷 鬱金香</button>
-              <button class="swatch-btn" data-shape="leaf">🌿 葉子</button>
-              <button class="swatch-btn" data-shape="bear">🐻 小熊</button>
+              <button class="swatch-btn round active" data-shape="heart" title="愛心" aria-label="愛心">❤️</button>
+              <button class="swatch-btn round" data-shape="tulip" title="鬱金香" aria-label="鬱金香">🌷</button>
+              <button class="swatch-btn round" data-shape="leaf" title="葉子" aria-label="葉子">🌿</button>
+              <button class="swatch-btn round" data-shape="bear" title="小熊" aria-label="小熊">🐻</button>
             </div>
 
             <canvas id="latteCanvas" width="220" height="220"></canvas>
 
             <div class="palette-row">
-              <button class="swatch-btn active" data-color="#FFFBF2">🥛 奶泡白</button>
-              <button class="swatch-btn" data-color="#5C361E">🍫 可可棕</button>
-              <button class="swatch-btn" data-color="#D98E45">🍯 焦糖金</button>
-              <button class="swatch-btn" id="btnClearLatte">🧹 重畫</button>
+              <button class="swatch-btn round active" data-color="#FFFBF2" title="奶泡白" aria-label="奶泡白"><span class="dot" style="background:#FFFBF2"></span></button>
+              <button class="swatch-btn round" data-color="#5C361E" title="可可棕" aria-label="可可棕"><span class="dot" style="background:#5C361E"></span></button>
+              <button class="swatch-btn round" data-color="#D98E45" title="焦糖金" aria-label="焦糖金"><span class="dot" style="background:#D98E45"></span></button>
+              <button class="swatch-btn round" id="btnClearLatte" title="重畫" aria-label="重畫">🧹</button>
             </div>
 
             <div id="customSaveRow" style="display:none;width:100%;gap:6px;align-items:center;">
@@ -4644,7 +4684,7 @@
             </div>
 
             <button class="btn-pixel sage" id="btnFinishLatte" style="width:100%;">
-              ${isStandalone ? '💾 儲存到圖鑑與黑板' : '✨ 完成拉花並出杯！'}
+              ${isStandalone ? '💾 儲存' : '✨ 出杯'}
             </button>
           </div>
 
@@ -4852,8 +4892,8 @@
           const isSecret = r => SECRET_RECIPES.includes(r);
           const lockNote = r => r.method && !hasEquipment(r.method) ? `需${EQUIPMENT.find(e => e.id === r.method).name}`
             : r.learn && !knownIds.includes(r.id) ? `❤️${r.learn}` : '🧪';
-          if (!sel) sel = knownIds[0];
-          const r = all.find(x => x.id === sel);
+          // sel = null keeps the detail sheet closed; tapping a card slides it up
+          const r = all.find(x => x.id === sel) || all[0];
           const known = knownIds.includes(r.id);
           const hidden = !known && isSecret(r);
           const onMenu = menuIds.includes(r.id);
@@ -4877,25 +4917,26 @@
             <div class="book-grid">
               ${all.map(x => {
                 const k = knownIds.includes(x.id);
-                return `<button class="book-card ${k ? '' : 'locked'} ${menuIds.includes(x.id) ? 'on' : ''} ${x.id === sel ? 'sel' : ''}" data-r="${x.id}" aria-label="${k || !isSecret(x) ? x.name : '未解鎖的隱藏特調'}">
+                return `<button class="book-card ${k ? '' : 'locked'} ${menuIds.includes(x.id) ? 'on' : ''} ${x.id === sel ? 'sel' : ''}" data-r="${x.id}" aria-label="${k || !isSecret(x) ? x.name : '未解鎖的隱藏特調'}" title="${k || !isSecret(x) ? x.name : '？？？'}">
                   ${state.featured === x.id ? `<i class="book-star">${ico('spark', 'xs')}</i>` : ''}
                   <span class="book-ico">${ico(drinkIco(x))}</span>
-                  <span class="book-name">${k || !isSecret(x) ? x.name : '？？？'}</span>
                   <span class="book-note" title="${k ? (menuIds.includes(x.id) ? '供應中' : '未上架') : ''}">${k ? (menuIds.includes(x.id) ? ico('check', 'xs') : '—') : lockNote(x)}</span>
                 </button>`;
               }).join('')}
             </div>
-            <div class="paper-card book-detail">
+            ${sel ? `<div class="paper-card book-detail book-sheet">
               <div class="row-between">
                 <span style="font-size:14px;font-weight:900;">${hidden ? '？？？' : r.name}</span>
-                <span class="tag ok">🪙${r.price}</span>
+                <span style="display:flex;gap:6px;align-items:center;"><span class="tag ok">🪙${r.price}</span><button class="icon-btn" data-close-sheet aria-label="收起" title="收起">${ico('play')}</button></span>
               </div>
               <div style="font-size:11.5px;color:var(--coffee-mid);margin:4px 0 6px;">${hidden ? '隱藏特調：在研發室試出焙度、奶類與風味的組合就能解鎖' : r.desc}</div>
               ${hidden ? '' : `<div class="book-reqs">${reqs}<span>${ico(r.method ? EQUIPMENT.find(e => e.id === r.method).ico : 'cup', 'xs')}${METHOD_NAME[r.method || 'espresso']}</span></div>`}
               <div class="book-actions">${actions}</div>
-            </div>`);
+            </div>` : ''}`);
           wireTabs(body);
-          body.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { SFX.click(); sel = b.dataset.r; render(body); }));
+          body.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { SFX.click(); sel = sel === b.dataset.r ? null : b.dataset.r; render(body); }));
+          const closeSheet = body.querySelector('[data-close-sheet]');
+          if (closeSheet) closeSheet.addEventListener('click', () => { SFX.click(); sel = null; render(body); });
           body.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
             const act = b.dataset.act;
             SFX.click();
@@ -5033,39 +5074,23 @@
           const nextXp = CAT_XP.perLevel;
           const pct = Math.min(100, Math.round((cat.xp / nextXp) * 100));
 
+          const modeTip = cat.mode === 'tip';
+          const modeText = modeTip ? `小費加碼：每杯額外 +${catTip()}` : `招財陪客：巡店喵一聲 +${catMeow()}`;
+          const played = cat.lastPlayDay === state.day;
           body.innerHTML = `
-            <div class="paper-card" style="background:#FFF5DC;">
-              <div class="row-between">
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <div class="cat-ava">${ico('cat')}</div>
-                  <div>
-                    <div style="font-size:14px;font-weight:900;">${cat.name} <span class="tag">Lv.${cat.level}</span></div>
-                  </div>
-                </div>
-                <span class="tag ok icon-row" title="每杯小費">+${ico('coin', 'xs')}${catTip()}</span>
-              </div>
+            <div class="cat-nest">
+              <span class="tag nest-lv">Lv.${cat.level}</span>
+              <span class="tag ok icon-row nest-tip" title="${modeText}">${ico(modeTip ? 'cup' : 'paw', 'xs')}+${ico('coin', 'xs')}${modeTip ? catTip() : catMeow()}</span>
+              <div class="nest-cat">${ico('cat')}</div>
+              <div class="nest-bed" aria-hidden="true"></div>
+              <div class="nest-name">${cat.name}</div>
               <div class="stat-bar" title="心情 ${cat.mood}%">${ico('heart', 'xs')}<span class="gauge-track"><span class="gauge-fill" style="width:${cat.mood}%;background:var(--berry);"></span></span><b>${cat.mood}%</b></div>
               <div class="stat-bar" title="經驗 ${cat.xp}/${nextXp}">${ico('spark', 'xs')}<span class="gauge-track"><span class="gauge-fill" style="width:${pct}%;background:var(--gold);"></span></span><b>${cat.xp}/${nextXp}</b></div>
             </div>
-
-            <div class="paper-card">
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button class="btn-pixel" id="btnFeedCat" ${state.coins < 12 ? 'disabled' : ''}>
-                  ${ico('fish', 'xs')} 餵食 ${ico('coin', 'xs')}12
-                </button>
-                <button class="btn-pixel sage" id="btnPlayCat">
-                  ${ico('yarn', 'xs')} ${cat.lastPlayDay === state.day ? '今日已玩' : '逗貓'}
-                </button>
-              </div>
-            </div>
-
-            <div class="paper-card row-between">
-              <div>
-                <div style="font-size:12px;font-weight:900;" class="icon-row" title="${cat.mode === 'tip' ? '小費加碼模式：每杯額外 +' + catTip() : '招財陪客模式：巡店喵一聲 +' + catMeow()}">
-                  ${ico(cat.mode === 'tip' ? 'cup' : 'paw', 'xs')} ${cat.mode === 'tip' ? '每杯' : '巡店'} +${ico('coin', 'xs')}${cat.mode === 'tip' ? catTip() : catMeow()}
-                </div>
-              </div>
-              <button class="icon-btn" id="btnToggleCatMode" title="切換巡邏模式" aria-label="切換巡邏模式">${ico('swap')}</button>
+            <div class="nest-actions">
+              <button class="nest-btn" id="btnFeedCat" ${state.coins < 12 ? 'disabled' : ''} title="餵食（12 金幣）" aria-label="餵食，12 金幣">${ico('fish')}<small>${ico('coin', 'xs')}12</small></button>
+              <button class="nest-btn sage ${played ? 'done' : ''}" id="btnPlayCat" title="${played ? '今日已玩' : '逗貓'}" aria-label="${played ? '今日已玩' : '逗貓'}">${ico('yarn')}<small>${played ? ico('check', 'xs') : ''}</small></button>
+              <button class="nest-btn" id="btnToggleCatMode" title="切換巡邏模式（${modeText}）" aria-label="切換巡邏模式">${ico('swap')}<small>${ico(modeTip ? 'cup' : 'paw', 'xs')}</small></button>
             </div>
           `;
 
