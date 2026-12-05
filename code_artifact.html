@@ -1495,6 +1495,44 @@
     .out-view { background: #F3ECDD; border-top: 2px solid #1E1A16; }
     #outCanvas { filter: url(#ls-ink); }
     .out-tag { background: #1E1A16; color: #F3ECDD; }
+    /* ===== Popups in the rice-paper line-art style: ink lines, paper fill, no colour fills ===== */
+    .modal-backdrop, .toast {
+      --bg: #F3ECDD; --panel: #F8F2E6; --cream-soft: #E8DFCC; --line: #1E1A16; --line2: #1E1A16;
+      --ink: #1E1A16; --ink2: #3A342D; --mute: #6B6258;
+      --accent: #1E1A16; --accent-text: #1E1A16; --accent-glow: rgba(30, 26, 22, 0.18);
+      --berry: #1E1A16; --gold: #1E1A16; --coffee-dark: #1E1A16; --coffee-mid: #3A342D; --sage-dark: #1E1A16;
+    }
+    .modal-backdrop { background: rgba(30, 26, 22, 0.35); }
+    .paper-modal { background: #F3ECDD; border: 1.6px solid #1E1A16; border-radius: 12px; box-shadow: 4px 5px 0 #1E1A16; }
+    .modal-head { background: #F3ECDD; border-bottom: 1.4px dashed #1E1A16; }
+    .modal-head h2 { color: #1E1A16; letter-spacing: 1px; }
+    .modal-close { border: 1.4px solid #1E1A16; background: #F3ECDD; color: #1E1A16; }
+    .modal-backdrop .paper-card { background: #F8F2E6; border: 1.2px solid #1E1A16; box-shadow: none; }
+    .modal-backdrop :is(.btn-pixel, .swatch-btn, .shop-tab, .tile-main, .icon-btn, .modal-close, .quick-chip, .zone-pill, .book-card, .auto-step button) {
+      border: 1.3px solid #1E1A16 !important; background: #F8F2E6; color: #1E1A16; box-shadow: 2px 2px 0 #1E1A16;
+    }
+    .modal-backdrop :is(.btn-pixel, .swatch-btn, .shop-tab, .tile-main, .icon-btn, .modal-close, .book-card):hover { background: #FFFBF2; color: #1E1A16; box-shadow: 2px 2px 0 #1E1A16; }
+    .modal-backdrop :is(.btn-pixel, .swatch-btn, .shop-tab, .tile-main, .icon-btn, .modal-close, .book-card):active { transform: translate(2px, 2px); box-shadow: none; }
+    .modal-backdrop :is(.swatch-btn.active, .shop-tab.on, .shop-tile.on .tile-main, .zone-pill.active),
+    .modal-backdrop .btn-pixel:not(.cream):not(.sage):not(:disabled) { background: #1E1A16; color: #F3ECDD; box-shadow: 2px 2px 0 rgba(30, 26, 22, 0.35); }
+    .modal-backdrop :is(.swatch-btn.active, .shop-tab.on, .shop-tile.on .tile-main, .zone-pill.active) .sil,
+    .modal-backdrop .btn-pixel:not(.cream):not(.sage):not(:disabled) .sil { color: #F3ECDD; }
+    .modal-backdrop .btn-pixel:disabled, .modal-backdrop .btn-pixel:disabled:hover { background: #E8DFCC; color: #8A8076; border-color: #8A8076 !important; box-shadow: none; }
+    .modal-backdrop .chip { background: transparent; border: 1px solid #1E1A16; color: #1E1A16; }
+    .modal-backdrop .book-sheet { background: #F8F2E6 !important; }
+    .modal-backdrop .sil, .modal-backdrop .book-card .book-ico .sil { color: #1E1A16; }
+    .modal-backdrop .book-card.locked .book-ico .sil { color: #B5AB9C; }
+    .toast { background: #1E1A16; color: #F3ECDD; border: 1.4px solid #1E1A16; box-shadow: 3px 3px 0 rgba(30, 26, 22, 0.25); }
+    /* popup charts and meters: solid ink for normal, hatched ink for negative / low */
+    .modal-backdrop :is(.pnl-track, .tile-meter, .gauge-track) { background: transparent; border: 1px solid #1E1A16; border-radius: 3px; }
+    .modal-backdrop :is(.pnl-bar, .hist-bar, .tile-meter i, .gauge-fill) { background: #1E1A16; border-radius: 0; opacity: 1; }
+    .modal-backdrop :is(.pnl-bar.neg, .hist-bar.neg, .tile-meter.low i) { background: repeating-linear-gradient(45deg, #1E1A16 0 1.5px, transparent 1.5px 4px); border: 1px solid #1E1A16; opacity: 1; }
+    .modal-backdrop :is(.pnl-num, .pnl-num.neg, .pnl-ico, .hist-val, .stat-bar) { color: #1E1A16; }
+    .modal-backdrop .pnl-net { border-top-color: #1E1A16; }
+    .cat-nest { background: #F8F2E6; border: 1.4px solid #1E1A16; }
+    .nest-bed { background: repeating-linear-gradient(-30deg, #1E1A16 0 1px, transparent 1px 5px); border: 1.4px solid #1E1A16; }
+    .modal-backdrop .nest-btn { background: #F8F2E6; border: 1.4px solid #1E1A16; box-shadow: 2px 2px 0 #1E1A16; color: #1E1A16; }
+    .modal-backdrop .tag { background: transparent; border: 1px solid #1E1A16; color: #1E1A16; }
     .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
   </style>
 </head>
