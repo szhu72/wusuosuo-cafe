@@ -1473,6 +1473,28 @@
     .ls-msg.old { opacity: .45; }
     @keyframes ls-pop { from { transform: translateY(8px) scale(.9); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .line-stage * { animation: none !important; } }
+    /* ===== Top sky and bottom street in the same rice-paper line-art style ===== */
+    #wallBar, #wallBar[data-phase] { background: #F3ECDD; }
+    #wallBar[data-phase="night"] { background: #D8CEBA; }
+    .film-bar.top::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='30'%3E%3Cpath d='M0 5 Q32 24 64 5' fill='none' stroke='%231E1A16' stroke-width='1.3'/%3E%3Cpath d='M30 12 h4 v3 h-4z' fill='%231E1A16'/%3E%3Ccircle cx='32' cy='18.5' r='3.6' fill='%23F3ECDD' stroke='%231E1A16' stroke-width='1.2'/%3E%3Cpath d='M30.6 17.4 l1.2 1.6' stroke='%231E1A16' stroke-width='.8'/%3E%3C/svg%3E"); }
+    .sky-arc path, #wallBar[data-phase="night"] .sky-arc path { stroke: #1E1A16; stroke-width: 1.2; }
+    .sky-body.sun, #wallBar[data-phase="dusk"] .sky-body.sun { background: #F3ECDD; border: 1.6px solid #1E1A16; box-shadow: none; }
+    .sky-body.sun::before { background: repeating-conic-gradient(#1E1A16 0 4deg, transparent 4deg 30deg); -webkit-mask: radial-gradient(circle, transparent 16px, #000 17px); mask: radial-gradient(circle, transparent 16px, #000 17px); }
+    .sky-body.moon { background: #D8CEBA; border: 1.6px solid #1E1A16; box-shadow: inset -7px 3px 0 0 #1E1A16; filter: none; }
+    #wallBar[data-phase="night"] .sky {
+      background:
+        radial-gradient(1.4px 1.4px at 12% 30%, #1E1A16 50%, transparent 51%),
+        radial-gradient(1px 1px at 28% 70%, #1E1A16 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 66% 25%, #1E1A16 50%, transparent 51%),
+        radial-gradient(1px 1px at 82% 60%, #1E1A16 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 92% 20%, #1E1A16 50%, transparent 51%);
+    }
+    .sky-day, #wallBar[data-phase="night"] .sky-day { color: #1E1A16; }
+    .sky-mode { border: 1.4px solid #1E1A16; background: #F3ECDD; color: #1E1A16; opacity: 0.7; }
+    body.ff-on .sky-mode { background: #1E1A16; color: #F3ECDD; opacity: 1; }
+    .out-view { background: #F3ECDD; border-top: 2px solid #1E1A16; }
+    #outCanvas { filter: url(#ls-ink); }
+    .out-tag { background: #1E1A16; color: #F3ECDD; }
     .toast { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 14px; line-height: 1.45; }
   </style>
 </head>
@@ -1557,7 +1579,7 @@
       </div>
 
       <div class="film"><canvas id="cafeCanvas"></canvas><div class="line-stage" id="lineStage" data-view="a">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ls-ink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="saturate" values="0" result="g"/><feConvolveMatrix in="g" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" result="e"/><feComponentTransfer in="e" result="lines"><feFuncR type="discrete" tableValues="1 1 1 0 0 0 0 0 0 0"/><feFuncG type="discrete" tableValues="1 1 1 0 0 0 0 0 0 0"/><feFuncB type="discrete" tableValues="1 1 1 0 0 0 0 0 0 0"/><feFuncA type="discrete" tableValues="1"/></feComponentTransfer><feFlood flood-color="#F3ECDD" result="paper"/><feBlend in="lines" in2="paper" mode="multiply"/></filter>
     <filter id="ls-w0"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
     <filter id="ls-w1"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
     <filter id="ls-w2"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
